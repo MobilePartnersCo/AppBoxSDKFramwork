@@ -488,11 +488,229 @@ extension AppBoxSDK.AppBox {
   @_spi(ImageViewer) @objc @available(*, deprecated, message: "Internal use only. Do not use.")
   func showAppBox_ImageViewer(images: [Swift.String], bundle: Foundation.Bundle?)
   #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getAppVersionWithCompletion:) func getAppVersion(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(pdfViewerOpenWithPdfUrl:completion:) func pdfViewerOpen(pdfUrl: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(reviewRequestWithCompletion:) func reviewRequest(completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(exitAppWithCompletion:) func exit(completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(biometricAuthWithHaptic:completion:) func biometricAuth(haptic: Swift.Bool, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getLocationCurrentWithCompletion:) func getLocationCurrent(completion: @escaping ([Swift.String : Any]?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(vibrateWithType:vibrationCount:completion:) func vibrate(type: Swift.String, vibrationCount: Swift.Int, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(openAppSettingsWithCompletion:) func openAppSettings(completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(isFirstInstallLaunchWithCompletion:) func isFirstInstallLaunch(completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(isFirstSessionLaunchWithCompletion:) func isFirstSessionLaunch(completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getAppNameWithCompletion:) func getAppName(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getPackageNameWithCompletion:) func getPackageName(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(setClipBoardWithMessage:completion:) func setClipBoard(message: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getClipBoardWithCompletion:) func getClipBoard(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getCurrentLanguageWithCompletion:) func getCurrentLanguage(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getBatteryLevelWithCompletion:) func getBatteryLevel(completion: @escaping (Swift.Int, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getDeviceModelWithCompletion:) func getDeviceModel(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(isAndroidWithCompletion:) func isAndroid(completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(isIOSWithCompletion:) func isIOS(completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getTypeWithCompletion:) func getType(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getSDKVersionWithCompletion:) func getSDKVersion(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getOSVersionWithCompletion:) func getOSVersion(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(trackConversionWithConversionCode:completion:) func trackConversion(conversionCode: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getPushListWithCompletion:) func getPushList(completion: @escaping ([[Swift.String : Any]]?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(localPushSendWithTitle:message:targetUrl:groupID:overlap:completion:) func localPushSend(title: Swift.String, message: Swift.String, targetUrl: Swift.String, groupID: Swift.Int, overlap: Swift.Bool, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(subscribeToTopicWithTopics:completion:) func subscribeToTopic(topics: [Swift.String], completion: @escaping ([Swift.String : Any]?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(unsubscribeFromTopicWithTopics:completion:) func unsubscribeFromTopic(topics: [Swift.String], completion: @escaping ([Swift.String : Any]?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getTokenWithCompletion:) func getToken(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getPushAgreeWithCompletion:) func getPushAgree(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(setSegmentWithSegment:completion:) func setSegment(segment: [Swift.String : Swift.String], completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(setChannelPhoneNumberWithPhoneNumber:consent:completion:) func setChannelPhoneNumber(phoneNumber: Swift.String, consent: Swift.Bool, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(setPushAgreeWithAgree:completion:) func setPushAgree(agree: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getAppIdWithCompletion:) func getAppId(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getDeviceInfoWithCompletion:) func getDeviceInfo(completion: @escaping ([Swift.String : Any]?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(storageSetWithKey:value:completion:) func set(key: Swift.String, value: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(storageGetWithKey:completion:) func get(key: Swift.String, completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(storageRemoveWithKey:completion:) func remove(key: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(openBrowserWithUrl:completion:) func openBrowser(url: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(openAppWithIosScheme:appstoreUrl:completion:) func openApp(iosScheme: Swift.String, appstoreUrl: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(sendSMSWithTarget:message:completion:) func sendSMS(target: Swift.String, message: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(dialWithTel:completion:) func dial(tel: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getStepWithFromDate:toDate:completion:) func getStep(fromDate: Swift.String, toDate: Swift.String, completion: @escaping ([[Swift.String : Any]]?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(shareWithMessage:completion:) func share(message: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(loadingShowWithLoadingIcon:sizePercentage:backColor:iconColor:completion:) func loadingShow(loadingIcon: Swift.String, sizePercentage: Swift.Double, backColor: Swift.String, iconColor: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(updatePromptWithMessage:cancelButton:updateButton:appStore:require:updateAlert:completion:) func updatePrompt(message: Swift.String, cancelButton: Swift.String, updateButton: Swift.String, appStore: Swift.String, require: Swift.Bool, updateAlert: Swift.Bool, completion: @escaping ([Swift.String : Any]?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(toastShowWithMessage:delaySecond:backColor:textColor:fontSize:haptic:completion:) func toastShow(message: Swift.String, delaySecond: Swift.Double, backColor: Swift.String, textColor: Swift.String, fontSize: Swift.Int, haptic: Swift.Bool, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(snsLogoutWithCompletion:) func snsLogout(completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(calendarOpenWithType:selColor:textColor:fromDate:toDate:completion:) func calendarOpen(type: Swift.String, selColor: Swift.String, textColor: Swift.String, fromDate: Swift.String, toDate: Swift.String, completion: @escaping ([Swift.String : Any]?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(imageViewerOpenWithImageUrls:selectColor:animation:completion:) func imageViewerOpen(imageUrls: [Swift.String], selectColor: Swift.String, animation: Swift.Bool, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(barcodePopupOpenWithBarcode:animation:haptic:completion:) func barcodePopupOpen(barcode: Swift.String, animation: Swift.Bool, haptic: Swift.Bool, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(qrcodePopupOpenWithQr:animation:haptic:completion:) func qrcodePopupOpen(qr: Swift.String, animation: Swift.Bool, haptic: Swift.Bool, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(modalPageOpenWithOpenURL:completion:) func modalPageOpen(openURL: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(openQRCodeScannerWithMessageColor:infoMessage:defColor:succColor:haptic:completion:) func openQRCodeScanner(messageColor: Swift.String, infoMessage: Swift.String, defColor: Swift.String, succColor: Swift.String, haptic: Swift.Bool, completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(openBarcodeScannerWithMessageColor:infoMessage:defColor:succColor:haptic:completion:) func openBarcodeScanner(messageColor: Swift.String, infoMessage: Swift.String, defColor: Swift.String, succColor: Swift.String, haptic: Swift.Bool, completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(getContactsWithCompletion:) func getContacts(completion: @escaping ([Swift.String : Any]?, Foundation.NSError?) -> Swift.Void)
+  #endif
 }
 extension AppBoxSDK.AppBoxProtocol {
   #if compiler(>=5.3) && $NonescapableTypes
   public func setInappMessageActionListener(_ listener: AppBoxSDK.AppBoxInappMessageActionListener?)
   #endif
+}
+extension AppBoxSDK.AppBoxProtocol {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func biometricAuth(completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func toastShow(message: Swift.String, delaySecond: Swift.Double, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func loadingShow(loadingIcon: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func updatePrompt(message: Swift.String, cancelButton: Swift.String, updateButton: Swift.String, appStore: Swift.String, require: Swift.Bool, completion: @escaping ([Swift.String : Any]?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func calendarOpen(type: Swift.String, completion: @escaping ([Swift.String : Any]?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func imageViewerOpen(imageUrls: [Swift.String], completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func barcodePopupOpen(barcode: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func qrcodePopupOpen(qr: Swift.String, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func openQRCodeScanner(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func openBarcodeScanner(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
+  #endif
+}
+public enum AppBoxBridgeDefaults {
+  public static let haptic: Swift.Bool
+  public static let animation: Swift.Bool
+  public static let toastBackColor: Swift.String
+  public static let toastTextColor: Swift.String
+  public static let toastFontSize: Swift.Int
+  public static let loadingSizePercentage: Swift.Double
+  public static let loadingBackColor: Swift.String
+  public static let loadingIconColor: Swift.String
+  public static let updateAlert: Swift.Bool
+  public static let calendarSelColor: Swift.String
+  public static let calendarTextColor: Swift.String
+  public static let calendarFromDate: Swift.String
+  public static let calendarToDate: Swift.String
+  public static let imageViewerSelectColor: Swift.String
+  public static let scannerMessageColor: Swift.String
+  public static let scannerDefColor: Swift.String
+  public static let scannerSuccColor: Swift.String
+  public static let qrScannerInfoMessage: Swift.String
+  public static let barcodeScannerInfoMessage: Swift.String
 }
 @objc public class AppBoxIntro : ObjectiveC.NSObject {
   @objc final public let indicatorDefColor: Swift.String

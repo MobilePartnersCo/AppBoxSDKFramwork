@@ -7671,14 +7671,13 @@
             "mangledName": "$s13AppBoxCoreSDK25TopicOperationCoordinatorC6filter3fcm8callback11maxFCMRetry0I12RetryBackoffAcA0E15FilterProviding_p_AA0E18FCMHandoffApplying_pAA0E21ServerCallbackSending_pSiSdtcfc",
             "moduleName": "AppBoxCoreSDK",
             "declAttributes": [
-              "Convenience",
               "AccessControl",
               "RawDocComment"
             ],
             "spi_group_names": [
               "AppBoxInternal"
             ],
-            "init_kind": "Convenience"
+            "init_kind": "Designated"
           },
           {
             "kind": "Constructor",
@@ -90838,84 +90837,63 @@
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/TopicOperationCoordinator.swift",
       "kind": "StringLiteral",
-      "offset": 2764,
+      "offset": 2561,
       "length": 11,
       "value": "\"SUBSCRIBE\""
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/TopicOperationCoordinator.swift",
       "kind": "StringLiteral",
-      "offset": 2817,
+      "offset": 2614,
       "length": 13,
       "value": "\"UNSUBSCRIBE\""
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/TopicOperationCoordinator.swift",
       "kind": "StringLiteral",
-      "offset": 3194,
+      "offset": 2847,
       "length": 54,
       "value": "\"kr.co.mobpa.appbox.topicOperationCoordinator.request\""
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/TopicOperationCoordinator.swift",
-      "kind": "StringLiteral",
-      "offset": 3380,
-      "length": 50,
-      "value": "\"kr.co.mobpa.appbox.topicOperationCoordinator.fcm\""
-    },
-    {
-      "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/TopicOperationCoordinator.swift",
       "kind": "Array",
-      "offset": 3749,
+      "offset": 3120,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/TopicOperationCoordinator.swift",
       "kind": "BooleanLiteral",
-      "offset": 3790,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/TopicOperationCoordinator.swift",
-      "kind": "Array",
-      "offset": 3841,
-      "length": 2,
-      "value": "[]"
-    },
-    {
-      "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/TopicOperationCoordinator.swift",
-      "kind": "BooleanLiteral",
-      "offset": 3878,
+      "offset": 3161,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/TopicOperationCoordinator.swift",
       "kind": "IntegerLiteral",
-      "offset": 4181,
+      "offset": 3767,
       "length": 1,
       "value": "3"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/TopicOperationCoordinator.swift",
       "kind": "FloatLiteral",
-      "offset": 4224,
+      "offset": 3810,
       "length": 3,
       "value": "2.0"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/TopicOperationCoordinator.swift",
       "kind": "IntegerLiteral",
-      "offset": 4772,
+      "offset": 4263,
       "length": 1,
       "value": "3"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/TopicOperationCoordinator.swift",
       "kind": "FloatLiteral",
-      "offset": 4815,
+      "offset": 4306,
       "length": 3,
       "value": "2.0"
     },

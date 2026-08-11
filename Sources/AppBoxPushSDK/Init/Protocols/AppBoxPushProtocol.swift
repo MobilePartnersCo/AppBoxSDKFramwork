@@ -164,25 +164,25 @@ import UserNotifications
     @objc(trackingConversionWithConversionCode:)
     func trackingConversion(conversionCode: String)
 
-    /// FCM topic을 구독하고 결과를 반환합니다.
+    /// 서버에 topic 구독 상태를 요청하고 결과를 반환합니다.
     @objc(subscribeToTopic:completion:)
     func subscribeToTopic(
         _ topic: String,
         completion: ((_ success: Bool, _ error: NSError?) -> Void)?
     )
 
-    /// FCM topic을 구독합니다.
+    /// 서버에 topic 구독 상태를 요청합니다.
     @objc(subscribeToTopic:)
     func subscribeToTopic(_ topic: String)
 
-    /// FCM topic 구독을 해제하고 결과를 반환합니다.
+    /// 서버에 topic 구독 해제 상태를 요청하고 결과를 반환합니다.
     @objc(unsubscribeFromTopic:completion:)
     func unsubscribeFromTopic(
         _ topic: String,
         completion: ((_ success: Bool, _ error: NSError?) -> Void)?
     )
 
-    /// FCM topic 구독을 해제합니다.
+    /// 서버에 topic 구독 해제 상태를 요청합니다.
     @objc(unsubscribeFromTopic:)
     func unsubscribeFromTopic(_ topic: String)
 

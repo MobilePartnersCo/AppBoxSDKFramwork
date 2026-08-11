@@ -297,7 +297,7 @@ public struct ConversionMeta : Swift.Codable, Swift.Equatable {
 @_spi(AppBoxInternal) final public class TopicOperationCoordinator {
   @_spi(AppBoxInternal) public static let subscribeEvent: Swift.String
   @_spi(AppBoxInternal) public static let unsubscribeEvent: Swift.String
-  @_spi(AppBoxInternal) convenience public init(filter: any AppBoxCoreSDK.TopicFilterProviding, fcm: any AppBoxCoreSDK.TopicFCMHandoffApplying, callback: any AppBoxCoreSDK.TopicServerCallbackSending, maxFCMRetry: Swift.Int = 3, fcmRetryBackoff: Foundation.TimeInterval = 2.0)
+  @_spi(AppBoxInternal) public init(filter: any AppBoxCoreSDK.TopicFilterProviding, fcm: any AppBoxCoreSDK.TopicFCMHandoffApplying, callback: any AppBoxCoreSDK.TopicServerCallbackSending, maxFCMRetry: Swift.Int = 3, fcmRetryBackoff: Foundation.TimeInterval = 2.0)
   @_spi(AppBoxInternal) public init(filter: any AppBoxCoreSDK.TopicFilterProviding, fcm: any AppBoxCoreSDK.TopicFCMApplying, callback: any AppBoxCoreSDK.TopicServerCallbackSending, maxFCMRetry: Swift.Int = 3, fcmRetryBackoff: Foundation.TimeInterval = 2.0)
   @_spi(AppBoxInternal) final public func perform(eventType: Swift.String, topics: [Swift.String], completion: @escaping (_ succeeded: [Swift.String], _ failed: [Swift.String]) -> Swift.Void)
   @_spi(AppBoxInternal) @objc deinit
