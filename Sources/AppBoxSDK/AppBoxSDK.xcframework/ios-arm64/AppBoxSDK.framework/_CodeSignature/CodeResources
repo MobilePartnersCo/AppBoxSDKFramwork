@@ -26,7 +26,7 @@
 		</data>
 		<key>Headers/AppBoxSDK-Swift.h</key>
 		<data>
-		UIlFVWlLWQWurfnAImyXSsUT2iE=
+		PuQXH6+EmrSQPlN/8vF/6W6Vbxg=
 		</data>
 		<key>Headers/FSCalendar.h</key>
 		<data>
@@ -94,27 +94,27 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		HQaCDczuh1jXbNCVcnfOunHrJkQ=
+		9snH64uS3miBckE/JRksRdZr/Yk=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.abi.json</key>
 		<data>
-		L/poklCwqaZJu2RF5bs4oAp68dI=
+		pXK+GqHPJKpcjVkUDMB56EZRXPU=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.private.swiftinterface</key>
 		<data>
-		TWc29QVESCLd5nrdC61RZipsiUY=
+		zD8XaK7zi1paw1acH2UCOIOHXqM=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.swiftdoc</key>
 		<data>
-		dij0TI3OndamF6hFisSQBK+bLo0=
+		3D9onKj4FBJ5xPlr2YSblbjRShE=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.swiftinterface</key>
 		<data>
-		JkCBSw4MtNcKvHmohRBr3ITIbTk=
+		qxllAfPzflf6kLMoGw2VI7TckFA=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.swiftmodule</key>
 		<data>
-		vensXYaCvHUX2Ybh2IvevlDxK3A=
+		AIZojR86sQq7p62dAdwxoUreXMg=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -266,7 +266,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			PRnd2JYnsHGDns5ErZsc5hkHySEkzqJ1lhFddkFFbIE=
+			moReHRusI5hAnBw58VZ4rPcWO7RCtyPdTzxk/7+He7w=
 			</data>
 		</dict>
 		<key>Headers/FSCalendar.h</key>
@@ -385,35 +385,35 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			YYrLGNYfRavFCpKC9Q90Q+AKzlX43QIhMnmdFgtRV6U=
+			MAAZfAjOl7/Ho5nz3S1Mf8dVIp0abnmuGayAjxsKxrs=
 			</data>
 		</dict>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			TpuQzXadJWaoQ4LvZIb3cHKycxsTrSOsjuzJdZcCp+k=
+			WVJ+ju/b/KIOSYypIWoWz50PinL4AQGrBrH4S2oh7hk=
 			</data>
 		</dict>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			i0RgwtPoltwlPH3GEQRYzJMcFhv13PeYaZsjnMqnjOM=
+			Imu4CKgiy7dpKUIECVEd7m+zWWTkFpYMExuBkDnzYSg=
 			</data>
 		</dict>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			1Rzq9/ZB9QxyY5narC6bezUCOMIUft1VHVLmzDDBzGg=
+			XM6TBQ88AD2UNxmRp81srqODovWS55BtxNXUZS6yHOY=
 			</data>
 		</dict>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			j1I30SF+HcL1uRVEFCCqiIXOV6kMTxeUUty14cpB2tI=
+			LNbmd+wof49qNSRr0LanQHbN8e8+ntUER6Q3CcCaJ5U=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>

@@ -1347,47 +1347,20 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
                 return
             }
 
-            self.fcmTopic(eventType: eventType, topic: trimmed) { fcmSuccess in
-                guard fcmSuccess else {
+            coreProvider.sendPushTopicCallback(eventType: eventType, topics: [trimmed]) { callbackSuccess, callbackError in
+                guard callbackSuccess else {
                     self.performOnMain {
                         completion?(
                             false,
-                            self.appBoxPushError(code: -1013, message: "FCM \(eventType) failed")
+                            callbackError ?? self.appBoxPushError(code: -1014, message: "topic callback failed")
                         )
                     }
                     return
                 }
 
-                coreProvider.sendPushTopicCallback(eventType: eventType, topics: [trimmed]) { callbackSuccess, callbackError in
-                    guard callbackSuccess else {
-                        let rollbackType = eventType == "SUBSCRIBE" ? "UNSUBSCRIBE" : "SUBSCRIBE"
-                        self.fcmTopic(eventType: rollbackType, topic: trimmed) { _ in
-                            self.performOnMain {
-                                completion?(
-                                    false,
-                                    callbackError ?? self.appBoxPushError(code: -1014, message: "topic callback failed")
-                                )
-                            }
-                        }
-                        return
-                    }
-
-                    self.performOnMain {
-                        completion?(true, nil)
-                    }
+                self.performOnMain {
+                    completion?(true, nil)
                 }
-            }
-        }
-    }
-
-    private func fcmTopic(eventType: String, topic: String, completion: @escaping (Bool) -> Void) {
-        if eventType == "SUBSCRIBE" {
-            Messaging.messaging().subscribe(toTopic: topic) { error in
-                completion(error == nil)
-            }
-        } else {
-            Messaging.messaging().unsubscribe(fromTopic: topic) { error in
-                completion(error == nil)
             }
         }
     }
@@ -1582,31 +1555,22 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
     
     // MARK: - Topic Methods
 
+    // 아래 두 selector는 현재 SDK 스위트 안에 호출자가 없다. 그럼에도 삭제하지 않는다:
+    // 구버전 AppBoxSdk의 토픽 코디네이터가 `responds(to:)`로 호출 가능 여부를 판정하므로,
+    // 없애면 그 조합에서 서버 callback조차 보내지 않고 토픽 기능이 조용히 정지한다.
+    // FCM 등록은 서버가 `/topic/callback` 수신 시 대행하므로 본문은 즉시 성공만 반환한다.
+
     func appBoxPushSubscribeTopic(_ topic: String, source: String, completion: @escaping (Bool, Int, String) -> Void) {
-        Messaging.messaging().subscribe(toTopic: topic) { error in
-            DispatchQueue.main.async {
-                if let error = error {
-                    debugLog("subscribeTopic: FCM 구독 실패 - topic=\(topic), error=\(error)")
-                    completion(false, -1, "FCM 구독 실패")
-                    return
-                }
-                debugLog("subscribeTopic: FCM 구독 완료 - topic=\(topic), source=\(source)")
-                completion(true, 0, "구독 완료")
-            }
+        DispatchQueue.main.async {
+            debugLog("subscribeTopic: 서버 처리 완료 - topic=\(topic), source=\(source)")
+            completion(true, 0, "구독 완료")
         }
     }
 
     func appBoxPushUnsubscribeTopic(_ topic: String, source: String, completion: @escaping (Bool, Int, String) -> Void) {
-        Messaging.messaging().unsubscribe(fromTopic: topic) { error in
-            DispatchQueue.main.async {
-                if let error = error {
-                    debugLog("unsubscribeTopic: FCM 해제 실패 - topic=\(topic), error=\(error)")
-                    completion(false, -1, "FCM 해제 실패")
-                    return
-                }
-                debugLog("unsubscribeTopic: FCM 해제 완료 - topic=\(topic), source=\(source)")
-                completion(true, 0, "해제 완료")
-            }
+        DispatchQueue.main.async {
+            debugLog("unsubscribeTopic: 서버 처리 완료 - topic=\(topic), source=\(source)")
+            completion(true, 0, "해제 완료")
         }
     }
 

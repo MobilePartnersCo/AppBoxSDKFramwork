@@ -1617,6 +1617,822 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// \endcode
 - (void)preloadWebView;
 - (void)showAppBox_ImageViewerWithImages:(NSArray<NSString *> * _Nonnull)images bundle:(NSBundle * _Nullable)bundle SWIFT_DEPRECATED_MSG("Internal use only. Do not use.");
+/// <h1>앱 버전 조회</h1>
+/// 웹 브릿지의 <code>application.getAppVersion</code>과 같은 값을 돌려줍니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: <code>(앱 버전, 에러)</code>. 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+/// <h2>Example</h2>
+/// \code
+/// AppBox.shared.getAppVersion { version, error in
+///     guard let version else { return }
+///     print(version)
+/// }
+///
+/// \endcode
+- (void)getAppVersionWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>PDF 뷰어 열기</h1>
+/// 웹 브릿지의 <code>ui.pdfViewerOpen</code>과 같습니다. 최상위 화면 위에 전체 화면으로 표시하고,
+/// 사용자가 닫으면 completion을 호출합니다.
+/// <ul>
+///   <li>
+///     이미 다른 표시형 액션이 진행 중이면 <code>-1003</code>으로 실패합니다.
+///   </li>
+///   <li>
+///     표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.
+///   </li>
+/// </ul>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>pdfUrl</code>: PDF 파일의 URL 문자열
+///   </li>
+///   <li>
+///     <code>completion</code>: <code>(닫힘 여부, 에러)</code>. 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+/// <h2>Example</h2>
+/// \code
+/// AppBox.shared.pdfViewerOpen(pdfUrl: "https://example.com/a.pdf") { closed, error in }
+///
+/// \endcode
+- (void)pdfViewerOpenWithPdfUrl:(NSString * _Nonnull)pdfUrl completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>스토어 리뷰 요청 팝업을 띄웁니다</h1>
+/// 스토어 리뷰 요청 팝업을 띄웁니다.
+/// <blockquote>
+/// 이미 다른 표시형 액션이 진행 중이면 <code>-1003</code>으로 실패합니다.
+/// 표시 여부는 OS가 자체 정책으로 정하므로, 성공해도 팝업이 뜨지 않을 수 있습니다.
+///
+/// </blockquote>
+/// 웹 브릿지의 <code>application.reviewRequest</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)reviewRequestWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>앱을 종료합니다</h1>
+/// 앱을 종료합니다.
+/// 웹 브릿지의 <code>application.exit</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)exitAppWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>생체 인증을 요청합니다</h1>
+/// 생체 인증을 요청합니다.
+/// 웹 브릿지의 <code>application.biometricAuth</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>haptic</code>: 웹에서 <code>haptic</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)biometricAuthWithHaptic:(BOOL)haptic completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>현재 위치를 조회합니다</h1>
+/// 현재 위치를 조회합니다. <code>lat</code>·<code>lng</code> 키를 가진 사전을 돌려줍니다.
+/// 웹 브릿지의 <code>application.getLocationCurrent</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getLocationCurrentWithCompletion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
+/// <h1>기기를 진동시킵니다</h1>
+/// 기기를 진동시킵니다.
+/// 웹 브릿지의 <code>application.vibrate</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>type</code>: 웹에서 <code>type</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>vibrationCount</code>: 웹에서 <code>vibrationCount</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)vibrateWithType:(NSString * _Nonnull)type vibrationCount:(NSInteger)vibrationCount completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>앱의 시스템 설정 화면을 엽니다</h1>
+/// 앱의 시스템 설정 화면을 엽니다.
+/// 웹 브릿지의 <code>application.openAppSettings</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)openAppSettingsWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>설치 후 첫 실행인지 알려줍니다</h1>
+/// 설치 후 첫 실행인지 알려줍니다.
+/// 웹 브릿지의 <code>application.isFirstInstallLaunch</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)isFirstInstallLaunchWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>이번 세션의 첫 실행인지 알려줍니다</h1>
+/// 이번 세션의 첫 실행인지 알려줍니다.
+/// 웹 브릿지의 <code>application.isFirstSessionLaunch</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)isFirstSessionLaunchWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>앱 이름을 조회합니다</h1>
+/// 앱 이름을 조회합니다.
+/// 웹 브릿지의 <code>application.getAppName</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getAppNameWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>번들 식별자를 조회합니다</h1>
+/// 번들 식별자를 조회합니다.
+/// 웹 브릿지의 <code>application.getPackageName</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getPackageNameWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>클립보드에 문자열을 넣습니다</h1>
+/// 클립보드에 문자열을 넣습니다.
+/// 웹 브릿지의 <code>application.setClipBoard</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)setClipBoardWithMessage:(NSString * _Nonnull)message completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>클립보드의 문자열을 읽습니다</h1>
+/// 클립보드의 문자열을 읽습니다.
+/// 웹 브릿지의 <code>application.getClipBoard</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getClipBoardWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>현재 언어 코드를 조회합니다</h1>
+/// 현재 언어 코드를 조회합니다.
+/// 웹 브릿지의 <code>application.getCurrentLanguage</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getCurrentLanguageWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>배터리 잔량(%)을 조회합니다</h1>
+/// 배터리 잔량(%)을 조회합니다. 알 수 없으면 <code>-1</code>입니다.
+/// 웹 브릿지의 <code>application.getBatteryLevel</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getBatteryLevelWithCompletion:(void (^ _Nonnull)(NSInteger, NSError * _Nullable))completion;
+/// <h1>기기 모델명을 조회합니다</h1>
+/// 기기 모델명을 조회합니다.
+/// 웹 브릿지의 <code>application.getDeviceModel</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getDeviceModelWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>안드로이드인지 알려줍니다</h1>
+/// 안드로이드인지 알려줍니다. iOS에서는 항상 <code>false</code>입니다.
+/// 웹 브릿지의 <code>application.isAndroid</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)isAndroidWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>iOS인지 알려줍니다</h1>
+/// iOS인지 알려줍니다. iOS에서는 항상 <code>true</code>입니다.
+/// 웹 브릿지의 <code>application.isIOS</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)isIOSWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>플랫폼 종류를 조회합니다</h1>
+/// 플랫폼 종류를 조회합니다.
+/// 웹 브릿지의 <code>application.getType</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getTypeWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>AppBox SDK 버전을 조회합니다</h1>
+/// AppBox SDK 버전을 조회합니다.
+/// 웹 브릿지의 <code>application.getSDKVersion</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getSDKVersionWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>OS 버전을 조회합니다</h1>
+/// OS 버전을 조회합니다.
+/// 웹 브릿지의 <code>application.getOSVersion</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getOSVersionWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>전환을 기록합니다</h1>
+/// 전환을 기록합니다. 전환이 귀속됐으면 <code>true</code>입니다.
+/// <blockquote>
+/// 웹 브릿지는 <code>result</code>·<code>attributed</code>·<code>reason</code> 세 필드를 내보내지만 앞의 둘은 같은 값입니다.
+/// 네이티브는 Android와 맞춰 <code>Bool</code> 하나로 좁혔습니다.
+///
+/// </blockquote>
+/// 웹 브릿지의 <code>message.trackConversion</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>conversionCode</code>: 웹에서 <code>conversionCode</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)trackConversionWithConversionCode:(NSString * _Nonnull)conversionCode completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>수신한 푸시 목록을 조회합니다</h1>
+/// 수신한 푸시 목록을 조회합니다.
+/// 웹 브릿지의 <code>message.getPushList</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getPushListWithCompletion:(void (^ _Nonnull)(NSArray<NSDictionary<NSString *, id> *> * _Nullable, NSError * _Nullable))completion;
+/// <h1>로컬 푸시를 예약합니다</h1>
+/// 로컬 푸시를 예약합니다.
+/// 웹 브릿지의 <code>message.localPushSend</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>title</code>: 웹에서 <code>title</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>targetUrl</code>: 웹에서 <code>targetUrl</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>groupID</code>: 웹에서 <code>groupID</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>overlap</code>: 웹에서 <code>overlap</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)localPushSendWithTitle:(NSString * _Nonnull)title message:(NSString * _Nonnull)message targetUrl:(NSString * _Nonnull)targetUrl groupID:(NSInteger)groupID overlap:(BOOL)overlap completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>토픽을 구독합니다</h1>
+/// 토픽을 구독합니다. <code>succeeded</code>·<code>failed</code> 키를 가진 사전을 돌려줍니다.
+/// 웹 브릿지의 <code>message.subscribeToTopic</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>topics</code>: 웹에서 <code>topicScheme</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)subscribeToTopicWithTopics:(NSArray<NSString *> * _Nonnull)topics completion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
+/// <h1>토픽 구독을 해지합니다</h1>
+/// 토픽 구독을 해지합니다. <code>succeeded</code>·<code>failed</code> 키를 가진 사전을 돌려줍니다.
+/// 웹 브릿지의 <code>message.unsubscribeFromTopic</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>topics</code>: 웹에서 <code>topicScheme</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)unsubscribeFromTopicWithTopics:(NSArray<NSString *> * _Nonnull)topics completion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
+/// <h1>푸시 토큰을 조회합니다</h1>
+/// 푸시 토큰을 조회합니다.
+/// 웹 브릿지의 <code>message.getToken</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getTokenWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>푸시 수신 동의 상태를 조회합니다</h1>
+/// 푸시 수신 동의 상태를 조회합니다.
+/// 웹 브릿지의 <code>message.getPushAgree</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getPushAgreeWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>세그먼트 정보를 전송합니다</h1>
+/// 세그먼트 정보를 전송합니다.
+/// 웹 브릿지의 <code>message.setSegment</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>segment</code>: 웹에서 <code>segment</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)setSegmentWithSegment:(NSDictionary<NSString *, NSString *> * _Nonnull)segment completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>채널 발신번호와 동의 여부를 전송합니다</h1>
+/// 채널 발신번호와 동의 여부를 전송합니다.
+/// 웹 브릿지의 <code>message.setChannelPhoneNumber</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>phoneNumber</code>: 웹에서 <code>phoneNumber</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>consent</code>: 웹에서 <code>consent</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)setChannelPhoneNumberWithPhoneNumber:(NSString * _Nonnull)phoneNumber consent:(BOOL)consent completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>푸시 수신 동의 상태를 설정합니다</h1>
+/// 푸시 수신 동의 상태를 설정합니다.
+/// 웹 브릿지의 <code>message.setPushAgree</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>agree</code>: 웹에서 <code>agree</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)setPushAgreeWithAgree:(NSString * _Nonnull)agree completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>AppBox 앱 ID를 조회합니다</h1>
+/// AppBox 앱 ID를 조회합니다.
+/// 웹 브릿지의 <code>appbox.getAppId</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getAppIdWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>단말 정보를 조회합니다</h1>
+/// 단말 정보를 조회합니다. <code>deviceUserId</code>·<code>pushToken</code> 키를 가진 사전을 돌려줍니다.
+/// 웹 브릿지의 <code>appbox.getDeviceInfo</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getDeviceInfoWithCompletion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
+/// <h1>키-값을 저장합니다</h1>
+/// 키-값을 저장합니다.
+/// 웹 브릿지의 <code>storage.set</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>key</code>: 웹에서 <code>key</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>value</code>: 웹에서 <code>value</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)storageSetWithKey:(NSString * _Nonnull)key value:(NSString * _Nonnull)value completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>저장된 값을 읽습니다</h1>
+/// 저장된 값을 읽습니다.
+/// 웹 브릿지의 <code>storage.get</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>key</code>: 웹에서 <code>key</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)storageGetWithKey:(NSString * _Nonnull)key completion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>저장된 값을 지웁니다</h1>
+/// 저장된 값을 지웁니다.
+/// 웹 브릿지의 <code>storage.remove</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>key</code>: 웹에서 <code>key</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)storageRemoveWithKey:(NSString * _Nonnull)key completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>외부 브라우저로 URL을 엽니다</h1>
+/// 외부 브라우저로 URL을 엽니다.
+/// 웹 브릿지의 <code>external.openBrowser</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>url</code>: 웹에서 <code>url</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)openBrowserWithUrl:(NSString * _Nonnull)url completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>다른 앱을 실행합니다</h1>
+/// 다른 앱을 실행합니다. 설치돼 있지 않으면 App Store로 보냅니다.
+/// 웹 브릿지의 <code>external.openApp</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>iosScheme</code>: 웹에서 <code>ios_scheme</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>appstoreUrl</code>: 웹에서 <code>appstore_url</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)openAppWithIosScheme:(NSString * _Nonnull)iosScheme appstoreUrl:(NSString * _Nonnull)appstoreUrl completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>문자 메시지 작성 화면을 엽니다</h1>
+/// 문자 메시지 작성 화면을 엽니다.
+/// 웹 브릿지의 <code>phone.sendSMS</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>target</code>: 웹에서 <code>target</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)sendSMSWithTarget:(NSString * _Nonnull)target message:(NSString * _Nonnull)message completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>전화 앱으로 발신합니다</h1>
+/// 전화 앱으로 발신합니다.
+/// 웹 브릿지의 <code>phone.dial</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>tel</code>: 웹에서 <code>tel</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)dialWithTel:(NSString * _Nonnull)tel completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>기간 내 걸음 수를 조회합니다</h1>
+/// 기간 내 걸음 수를 조회합니다. <code>yyyyMMdd</code> 형식이며, <em>날짜별 항목의 배열</em>을 돌려줍니다.
+/// 웹 브릿지의 <code>health.getStep</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>fromDate</code>: 웹에서 <code>fromDate</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>toDate</code>: 웹에서 <code>toDate</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getStepWithFromDate:(NSString * _Nonnull)fromDate toDate:(NSString * _Nonnull)toDate completion:(void (^ _Nonnull)(NSArray<NSDictionary<NSString *, id> *> * _Nullable, NSError * _Nullable))completion;
+/// <h1>시스템 공유 시트를 띄웁니다</h1>
+/// 시스템 공유 시트를 띄웁니다.
+/// 웹 브릿지의 <code>application.share</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)shareWithMessage:(NSString * _Nonnull)message completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>로딩 인디케이터를 표시합니다</h1>
+/// 로딩 인디케이터를 표시합니다.
+/// 웹 브릿지의 <code>application.loadingShow</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>loadingIcon</code>: 웹에서 <code>loadingIcon</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>sizePercentage</code>: 웹에서 <code>sizePercentage</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>backColor</code>: 웹에서 <code>backColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>iconColor</code>: 웹에서 <code>iconColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)loadingShowWithLoadingIcon:(NSString * _Nonnull)loadingIcon sizePercentage:(double)sizePercentage backColor:(NSString * _Nonnull)backColor iconColor:(NSString * _Nonnull)iconColor completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>스토어 버전과 비교해 업데이트 팝업을 띄웁니다</h1>
+/// 스토어 버전과 비교해 업데이트 팝업을 띄웁니다.
+/// <em><code>updateAvailable</code> 키를 가진 사전</em>을 돌려줍니다. <code>true</code>면 업데이트가 있습니다.
+/// <code>updateAlert</code>이 <code>false</code>면 팝업을 띄우지 않고 판정만 합니다.
+/// <blockquote>
+/// 💡 <em>Bool 하나가 아니라 사전인 이유가 있습니다.</em> 웹 브릿지의 <code>result</code>는 iOS가
+/// “최신이면 <code>true</code>”, Android가 “업데이트 있으면 <code>true</code>“로 <em>처음부터 반대</em>입니다.
+/// 양쪽 웹이 이미 배포돼 뒤집을 수 없어, 네이티브만 키가 의미를 말해주는 형태로 맞췄습니다.
+/// 방향을 외울 필요가 없습니다 — Android도 <code>updateAvailable</code>로 동일합니다.
+///
+/// </blockquote>
+/// 웹 브릿지의 <code>application.updatePrompt</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>cancelButton</code>: 웹에서 <code>cancelButton</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>updateButton</code>: 웹에서 <code>updateButton</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>appStore</code>: 웹에서 <code>appStore</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>require</code>: 웹에서 <code>require</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>updateAlert</code>: 웹에서 <code>updateAlert</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)updatePromptWithMessage:(NSString * _Nonnull)message cancelButton:(NSString * _Nonnull)cancelButton updateButton:(NSString * _Nonnull)updateButton appStore:(NSString * _Nonnull)appStore require:(BOOL)require updateAlert:(BOOL)updateAlert completion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
+/// <h1>토스트 메시지를 띄웁니다</h1>
+/// 토스트 메시지를 띄웁니다.
+/// 웹 브릿지의 <code>application.toastShow</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>delaySecond</code>: 웹에서 <code>delaySecond</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>backColor</code>: 웹에서 <code>backColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>textColor</code>: 웹에서 <code>textColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>fontSize</code>: 웹에서 <code>fontSize</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>haptic</code>: 웹에서 <code>haptic</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)toastShowWithMessage:(NSString * _Nonnull)message delaySecond:(double)delaySecond backColor:(NSString * _Nonnull)backColor textColor:(NSString * _Nonnull)textColor fontSize:(NSInteger)fontSize haptic:(BOOL)haptic completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>모든 SNS 세션을 로그아웃합니다</h1>
+/// 모든 SNS 세션을 로그아웃합니다. 활성 세션이 없었으면 <code>false</code>입니다.
+/// 웹 브릿지의 <code>application.snsLogout</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)snsLogoutWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>달력을 띄우고 선택 결과를 돌려줍니다</h1>
+/// 달력을 띄우고 선택 결과를 돌려줍니다. <code>fromDate</code>(·<code>toDate</code>) 키를 가진 사전입니다.
+/// 웹 브릿지의 <code>ui.calendarOpen</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>type</code>: 웹에서 <code>type</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>selColor</code>: 웹에서 <code>selColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>textColor</code>: 웹에서 <code>textColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>fromDate</code>: 웹에서 <code>fromDate</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>toDate</code>: 웹에서 <code>toDate</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)calendarOpenWithType:(NSString * _Nonnull)type selColor:(NSString * _Nonnull)selColor textColor:(NSString * _Nonnull)textColor fromDate:(NSString * _Nonnull)fromDate toDate:(NSString * _Nonnull)toDate completion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
+/// <h1>이미지 뷰어를 띄웁니다</h1>
+/// 이미지 뷰어를 띄웁니다.
+/// 웹 브릿지의 <code>ui.imageViewerOpen</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>imageUrls</code>: 표시할 이미지 URL 목록.
+///     <blockquote>
+///     웹 브릿지는 <code>item</code>이라는 이름으로 <em>객체 배열</em>(<code>[["imageUrl": ...]]</code>)을 받지만,
+///     실제로 쓰는 값은 <code>imageUrl</code> 하나뿐입니다. 네이티브에서는 그 껍데기를 벗겨
+///     문자열 배열로 받습니다 — Android와 같은 형태입니다.
+///
+///     </blockquote>
+///   </li>
+///   <li>
+///     <code>selectColor</code>: 웹에서 <code>selectColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>animation</code>: 표시 애니메이션 사용 여부. <em>iOS 전용 확장입니다.</em>
+///     <blockquote>
+///     웹 브릿지와 Android에는 이 인자가 없습니다. <code>appbox.v3.js</code>의 <code>imageViewerOpen</code>은
+///     <code>item</code>·<code>selectColor</code>만 보내고, <code>animation</code>은 <code>barcodePopupOpen</code>·<code>qrcodePopupOpen</code>
+///     두 곳에만 있습니다. iOS 핸들러가 예전부터 이 값을 읽고 있어 네이티브에도 노출했지만,
+///     <em>웹에서는 넘길 수단이 없어 항상 기본값입니다.</em>
+///     생략하면 Android와 동작이 같습니다. 크로스플랫폼 코드를 쓴다면 넘기지 마세요.
+///
+///     </blockquote>
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)imageViewerOpenWithImageUrls:(NSArray<NSString *> * _Nonnull)imageUrls selectColor:(NSString * _Nonnull)selectColor animation:(BOOL)animation completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>바코드 팝업을 띄웁니다</h1>
+/// 바코드 팝업을 띄웁니다.
+/// 웹 브릿지의 <code>ui.barcodePopupOpen</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>barcode</code>: 웹에서 <code>barcode</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>animation</code>: 웹에서 <code>animation</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>haptic</code>: 웹에서 <code>haptic</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)barcodePopupOpenWithBarcode:(NSString * _Nonnull)barcode animation:(BOOL)animation haptic:(BOOL)haptic completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>QR코드 팝업을 띄웁니다</h1>
+/// QR코드 팝업을 띄웁니다.
+/// 웹 브릿지의 <code>ui.qrcodePopupOpen</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>qr</code>: 웹에서 <code>qr</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>animation</code>: 웹에서 <code>animation</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>haptic</code>: 웹에서 <code>haptic</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)qrcodePopupOpenWithQr:(NSString * _Nonnull)qr animation:(BOOL)animation haptic:(BOOL)haptic completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>모달 웹 화면을 띄웁니다</h1>
+/// 모달 웹 화면을 띄웁니다.
+/// 웹 브릿지의 <code>ui.modalPageOpen</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>openURL</code>: 웹에서 <code>openURL</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)modalPageOpenWithOpenURL:(NSString * _Nonnull)openURL completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>QR 스캐너를 띄우고 스캔한 값을 돌려줍니다</h1>
+/// QR 스캐너를 띄우고 스캔한 값을 돌려줍니다.
+/// 웹 브릿지의 <code>scanner.openQRCodeScanner</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>messageColor</code>: 웹에서 <code>messageColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>infoMessage</code>: 웹에서 <code>infoMessage</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>defColor</code>: 웹에서 <code>defColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>succColor</code>: 웹에서 <code>succColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>haptic</code>: 웹에서 <code>haptic</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)openQRCodeScannerWithMessageColor:(NSString * _Nonnull)messageColor infoMessage:(NSString * _Nonnull)infoMessage defColor:(NSString * _Nonnull)defColor succColor:(NSString * _Nonnull)succColor haptic:(BOOL)haptic completion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>바코드 스캐너를 띄우고 스캔한 값을 돌려줍니다</h1>
+/// 바코드 스캐너를 띄우고 스캔한 값을 돌려줍니다.
+/// 웹 브릿지의 <code>scanner.openBarcodeScanner</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>messageColor</code>: 웹에서 <code>messageColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>infoMessage</code>: 웹에서 <code>infoMessage</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>defColor</code>: 웹에서 <code>defColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>succColor</code>: 웹에서 <code>succColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>haptic</code>: 웹에서 <code>haptic</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)openBarcodeScannerWithMessageColor:(NSString * _Nonnull)messageColor infoMessage:(NSString * _Nonnull)infoMessage defColor:(NSString * _Nonnull)defColor succColor:(NSString * _Nonnull)succColor haptic:(BOOL)haptic completion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>연락처 선택 화면을 띄우고 선택한 항목을 돌려줍니다</h1>
+/// 연락처 선택 화면을 띄우고 선택한 항목을 돌려줍니다. <code>name</code>·<code>phone</code> 키를 가진 사전입니다.
+/// 웹 브릿지의 <code>phone.getContacts</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)getContactsWithCompletion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
 @end
 
 SWIFT_CLASS("_TtC9AppBoxSDK16AppBoxPushConfig")
@@ -3518,6 +4334,822 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// \endcode
 - (void)preloadWebView;
 - (void)showAppBox_ImageViewerWithImages:(NSArray<NSString *> * _Nonnull)images bundle:(NSBundle * _Nullable)bundle SWIFT_DEPRECATED_MSG("Internal use only. Do not use.");
+/// <h1>앱 버전 조회</h1>
+/// 웹 브릿지의 <code>application.getAppVersion</code>과 같은 값을 돌려줍니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: <code>(앱 버전, 에러)</code>. 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+/// <h2>Example</h2>
+/// \code
+/// AppBox.shared.getAppVersion { version, error in
+///     guard let version else { return }
+///     print(version)
+/// }
+///
+/// \endcode
+- (void)getAppVersionWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>PDF 뷰어 열기</h1>
+/// 웹 브릿지의 <code>ui.pdfViewerOpen</code>과 같습니다. 최상위 화면 위에 전체 화면으로 표시하고,
+/// 사용자가 닫으면 completion을 호출합니다.
+/// <ul>
+///   <li>
+///     이미 다른 표시형 액션이 진행 중이면 <code>-1003</code>으로 실패합니다.
+///   </li>
+///   <li>
+///     표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.
+///   </li>
+/// </ul>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>pdfUrl</code>: PDF 파일의 URL 문자열
+///   </li>
+///   <li>
+///     <code>completion</code>: <code>(닫힘 여부, 에러)</code>. 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+/// <h2>Example</h2>
+/// \code
+/// AppBox.shared.pdfViewerOpen(pdfUrl: "https://example.com/a.pdf") { closed, error in }
+///
+/// \endcode
+- (void)pdfViewerOpenWithPdfUrl:(NSString * _Nonnull)pdfUrl completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>스토어 리뷰 요청 팝업을 띄웁니다</h1>
+/// 스토어 리뷰 요청 팝업을 띄웁니다.
+/// <blockquote>
+/// 이미 다른 표시형 액션이 진행 중이면 <code>-1003</code>으로 실패합니다.
+/// 표시 여부는 OS가 자체 정책으로 정하므로, 성공해도 팝업이 뜨지 않을 수 있습니다.
+///
+/// </blockquote>
+/// 웹 브릿지의 <code>application.reviewRequest</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)reviewRequestWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>앱을 종료합니다</h1>
+/// 앱을 종료합니다.
+/// 웹 브릿지의 <code>application.exit</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)exitAppWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>생체 인증을 요청합니다</h1>
+/// 생체 인증을 요청합니다.
+/// 웹 브릿지의 <code>application.biometricAuth</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>haptic</code>: 웹에서 <code>haptic</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)biometricAuthWithHaptic:(BOOL)haptic completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>현재 위치를 조회합니다</h1>
+/// 현재 위치를 조회합니다. <code>lat</code>·<code>lng</code> 키를 가진 사전을 돌려줍니다.
+/// 웹 브릿지의 <code>application.getLocationCurrent</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getLocationCurrentWithCompletion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
+/// <h1>기기를 진동시킵니다</h1>
+/// 기기를 진동시킵니다.
+/// 웹 브릿지의 <code>application.vibrate</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>type</code>: 웹에서 <code>type</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>vibrationCount</code>: 웹에서 <code>vibrationCount</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)vibrateWithType:(NSString * _Nonnull)type vibrationCount:(NSInteger)vibrationCount completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>앱의 시스템 설정 화면을 엽니다</h1>
+/// 앱의 시스템 설정 화면을 엽니다.
+/// 웹 브릿지의 <code>application.openAppSettings</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)openAppSettingsWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>설치 후 첫 실행인지 알려줍니다</h1>
+/// 설치 후 첫 실행인지 알려줍니다.
+/// 웹 브릿지의 <code>application.isFirstInstallLaunch</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)isFirstInstallLaunchWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>이번 세션의 첫 실행인지 알려줍니다</h1>
+/// 이번 세션의 첫 실행인지 알려줍니다.
+/// 웹 브릿지의 <code>application.isFirstSessionLaunch</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)isFirstSessionLaunchWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>앱 이름을 조회합니다</h1>
+/// 앱 이름을 조회합니다.
+/// 웹 브릿지의 <code>application.getAppName</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getAppNameWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>번들 식별자를 조회합니다</h1>
+/// 번들 식별자를 조회합니다.
+/// 웹 브릿지의 <code>application.getPackageName</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getPackageNameWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>클립보드에 문자열을 넣습니다</h1>
+/// 클립보드에 문자열을 넣습니다.
+/// 웹 브릿지의 <code>application.setClipBoard</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)setClipBoardWithMessage:(NSString * _Nonnull)message completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>클립보드의 문자열을 읽습니다</h1>
+/// 클립보드의 문자열을 읽습니다.
+/// 웹 브릿지의 <code>application.getClipBoard</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getClipBoardWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>현재 언어 코드를 조회합니다</h1>
+/// 현재 언어 코드를 조회합니다.
+/// 웹 브릿지의 <code>application.getCurrentLanguage</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getCurrentLanguageWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>배터리 잔량(%)을 조회합니다</h1>
+/// 배터리 잔량(%)을 조회합니다. 알 수 없으면 <code>-1</code>입니다.
+/// 웹 브릿지의 <code>application.getBatteryLevel</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getBatteryLevelWithCompletion:(void (^ _Nonnull)(NSInteger, NSError * _Nullable))completion;
+/// <h1>기기 모델명을 조회합니다</h1>
+/// 기기 모델명을 조회합니다.
+/// 웹 브릿지의 <code>application.getDeviceModel</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getDeviceModelWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>안드로이드인지 알려줍니다</h1>
+/// 안드로이드인지 알려줍니다. iOS에서는 항상 <code>false</code>입니다.
+/// 웹 브릿지의 <code>application.isAndroid</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)isAndroidWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>iOS인지 알려줍니다</h1>
+/// iOS인지 알려줍니다. iOS에서는 항상 <code>true</code>입니다.
+/// 웹 브릿지의 <code>application.isIOS</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)isIOSWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>플랫폼 종류를 조회합니다</h1>
+/// 플랫폼 종류를 조회합니다.
+/// 웹 브릿지의 <code>application.getType</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getTypeWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>AppBox SDK 버전을 조회합니다</h1>
+/// AppBox SDK 버전을 조회합니다.
+/// 웹 브릿지의 <code>application.getSDKVersion</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getSDKVersionWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>OS 버전을 조회합니다</h1>
+/// OS 버전을 조회합니다.
+/// 웹 브릿지의 <code>application.getOSVersion</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getOSVersionWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>전환을 기록합니다</h1>
+/// 전환을 기록합니다. 전환이 귀속됐으면 <code>true</code>입니다.
+/// <blockquote>
+/// 웹 브릿지는 <code>result</code>·<code>attributed</code>·<code>reason</code> 세 필드를 내보내지만 앞의 둘은 같은 값입니다.
+/// 네이티브는 Android와 맞춰 <code>Bool</code> 하나로 좁혔습니다.
+///
+/// </blockquote>
+/// 웹 브릿지의 <code>message.trackConversion</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>conversionCode</code>: 웹에서 <code>conversionCode</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)trackConversionWithConversionCode:(NSString * _Nonnull)conversionCode completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>수신한 푸시 목록을 조회합니다</h1>
+/// 수신한 푸시 목록을 조회합니다.
+/// 웹 브릿지의 <code>message.getPushList</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getPushListWithCompletion:(void (^ _Nonnull)(NSArray<NSDictionary<NSString *, id> *> * _Nullable, NSError * _Nullable))completion;
+/// <h1>로컬 푸시를 예약합니다</h1>
+/// 로컬 푸시를 예약합니다.
+/// 웹 브릿지의 <code>message.localPushSend</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>title</code>: 웹에서 <code>title</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>targetUrl</code>: 웹에서 <code>targetUrl</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>groupID</code>: 웹에서 <code>groupID</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>overlap</code>: 웹에서 <code>overlap</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)localPushSendWithTitle:(NSString * _Nonnull)title message:(NSString * _Nonnull)message targetUrl:(NSString * _Nonnull)targetUrl groupID:(NSInteger)groupID overlap:(BOOL)overlap completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>토픽을 구독합니다</h1>
+/// 토픽을 구독합니다. <code>succeeded</code>·<code>failed</code> 키를 가진 사전을 돌려줍니다.
+/// 웹 브릿지의 <code>message.subscribeToTopic</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>topics</code>: 웹에서 <code>topicScheme</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)subscribeToTopicWithTopics:(NSArray<NSString *> * _Nonnull)topics completion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
+/// <h1>토픽 구독을 해지합니다</h1>
+/// 토픽 구독을 해지합니다. <code>succeeded</code>·<code>failed</code> 키를 가진 사전을 돌려줍니다.
+/// 웹 브릿지의 <code>message.unsubscribeFromTopic</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>topics</code>: 웹에서 <code>topicScheme</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)unsubscribeFromTopicWithTopics:(NSArray<NSString *> * _Nonnull)topics completion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
+/// <h1>푸시 토큰을 조회합니다</h1>
+/// 푸시 토큰을 조회합니다.
+/// 웹 브릿지의 <code>message.getToken</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getTokenWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>푸시 수신 동의 상태를 조회합니다</h1>
+/// 푸시 수신 동의 상태를 조회합니다.
+/// 웹 브릿지의 <code>message.getPushAgree</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getPushAgreeWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>세그먼트 정보를 전송합니다</h1>
+/// 세그먼트 정보를 전송합니다.
+/// 웹 브릿지의 <code>message.setSegment</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>segment</code>: 웹에서 <code>segment</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)setSegmentWithSegment:(NSDictionary<NSString *, NSString *> * _Nonnull)segment completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>채널 발신번호와 동의 여부를 전송합니다</h1>
+/// 채널 발신번호와 동의 여부를 전송합니다.
+/// 웹 브릿지의 <code>message.setChannelPhoneNumber</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>phoneNumber</code>: 웹에서 <code>phoneNumber</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>consent</code>: 웹에서 <code>consent</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)setChannelPhoneNumberWithPhoneNumber:(NSString * _Nonnull)phoneNumber consent:(BOOL)consent completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>푸시 수신 동의 상태를 설정합니다</h1>
+/// 푸시 수신 동의 상태를 설정합니다.
+/// 웹 브릿지의 <code>message.setPushAgree</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>agree</code>: 웹에서 <code>agree</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)setPushAgreeWithAgree:(NSString * _Nonnull)agree completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>AppBox 앱 ID를 조회합니다</h1>
+/// AppBox 앱 ID를 조회합니다.
+/// 웹 브릿지의 <code>appbox.getAppId</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getAppIdWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>단말 정보를 조회합니다</h1>
+/// 단말 정보를 조회합니다. <code>deviceUserId</code>·<code>pushToken</code> 키를 가진 사전을 돌려줍니다.
+/// 웹 브릿지의 <code>appbox.getDeviceInfo</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getDeviceInfoWithCompletion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
+/// <h1>키-값을 저장합니다</h1>
+/// 키-값을 저장합니다.
+/// 웹 브릿지의 <code>storage.set</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>key</code>: 웹에서 <code>key</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>value</code>: 웹에서 <code>value</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)storageSetWithKey:(NSString * _Nonnull)key value:(NSString * _Nonnull)value completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>저장된 값을 읽습니다</h1>
+/// 저장된 값을 읽습니다.
+/// 웹 브릿지의 <code>storage.get</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>key</code>: 웹에서 <code>key</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)storageGetWithKey:(NSString * _Nonnull)key completion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>저장된 값을 지웁니다</h1>
+/// 저장된 값을 지웁니다.
+/// 웹 브릿지의 <code>storage.remove</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>key</code>: 웹에서 <code>key</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)storageRemoveWithKey:(NSString * _Nonnull)key completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>외부 브라우저로 URL을 엽니다</h1>
+/// 외부 브라우저로 URL을 엽니다.
+/// 웹 브릿지의 <code>external.openBrowser</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>url</code>: 웹에서 <code>url</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)openBrowserWithUrl:(NSString * _Nonnull)url completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>다른 앱을 실행합니다</h1>
+/// 다른 앱을 실행합니다. 설치돼 있지 않으면 App Store로 보냅니다.
+/// 웹 브릿지의 <code>external.openApp</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>iosScheme</code>: 웹에서 <code>ios_scheme</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>appstoreUrl</code>: 웹에서 <code>appstore_url</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)openAppWithIosScheme:(NSString * _Nonnull)iosScheme appstoreUrl:(NSString * _Nonnull)appstoreUrl completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>문자 메시지 작성 화면을 엽니다</h1>
+/// 문자 메시지 작성 화면을 엽니다.
+/// 웹 브릿지의 <code>phone.sendSMS</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>target</code>: 웹에서 <code>target</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)sendSMSWithTarget:(NSString * _Nonnull)target message:(NSString * _Nonnull)message completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>전화 앱으로 발신합니다</h1>
+/// 전화 앱으로 발신합니다.
+/// 웹 브릿지의 <code>phone.dial</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>tel</code>: 웹에서 <code>tel</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)dialWithTel:(NSString * _Nonnull)tel completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>기간 내 걸음 수를 조회합니다</h1>
+/// 기간 내 걸음 수를 조회합니다. <code>yyyyMMdd</code> 형식이며, <em>날짜별 항목의 배열</em>을 돌려줍니다.
+/// 웹 브릿지의 <code>health.getStep</code>과 같습니다.
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>fromDate</code>: 웹에서 <code>fromDate</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>toDate</code>: 웹에서 <code>toDate</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다.
+///   </li>
+/// </ul>
+- (void)getStepWithFromDate:(NSString * _Nonnull)fromDate toDate:(NSString * _Nonnull)toDate completion:(void (^ _Nonnull)(NSArray<NSDictionary<NSString *, id> *> * _Nullable, NSError * _Nullable))completion;
+/// <h1>시스템 공유 시트를 띄웁니다</h1>
+/// 시스템 공유 시트를 띄웁니다.
+/// 웹 브릿지의 <code>application.share</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)shareWithMessage:(NSString * _Nonnull)message completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>로딩 인디케이터를 표시합니다</h1>
+/// 로딩 인디케이터를 표시합니다.
+/// 웹 브릿지의 <code>application.loadingShow</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>loadingIcon</code>: 웹에서 <code>loadingIcon</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>sizePercentage</code>: 웹에서 <code>sizePercentage</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>backColor</code>: 웹에서 <code>backColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>iconColor</code>: 웹에서 <code>iconColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)loadingShowWithLoadingIcon:(NSString * _Nonnull)loadingIcon sizePercentage:(double)sizePercentage backColor:(NSString * _Nonnull)backColor iconColor:(NSString * _Nonnull)iconColor completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>스토어 버전과 비교해 업데이트 팝업을 띄웁니다</h1>
+/// 스토어 버전과 비교해 업데이트 팝업을 띄웁니다.
+/// <em><code>updateAvailable</code> 키를 가진 사전</em>을 돌려줍니다. <code>true</code>면 업데이트가 있습니다.
+/// <code>updateAlert</code>이 <code>false</code>면 팝업을 띄우지 않고 판정만 합니다.
+/// <blockquote>
+/// 💡 <em>Bool 하나가 아니라 사전인 이유가 있습니다.</em> 웹 브릿지의 <code>result</code>는 iOS가
+/// “최신이면 <code>true</code>”, Android가 “업데이트 있으면 <code>true</code>“로 <em>처음부터 반대</em>입니다.
+/// 양쪽 웹이 이미 배포돼 뒤집을 수 없어, 네이티브만 키가 의미를 말해주는 형태로 맞췄습니다.
+/// 방향을 외울 필요가 없습니다 — Android도 <code>updateAvailable</code>로 동일합니다.
+///
+/// </blockquote>
+/// 웹 브릿지의 <code>application.updatePrompt</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>cancelButton</code>: 웹에서 <code>cancelButton</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>updateButton</code>: 웹에서 <code>updateButton</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>appStore</code>: 웹에서 <code>appStore</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>require</code>: 웹에서 <code>require</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>updateAlert</code>: 웹에서 <code>updateAlert</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)updatePromptWithMessage:(NSString * _Nonnull)message cancelButton:(NSString * _Nonnull)cancelButton updateButton:(NSString * _Nonnull)updateButton appStore:(NSString * _Nonnull)appStore require:(BOOL)require updateAlert:(BOOL)updateAlert completion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
+/// <h1>토스트 메시지를 띄웁니다</h1>
+/// 토스트 메시지를 띄웁니다.
+/// 웹 브릿지의 <code>application.toastShow</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>delaySecond</code>: 웹에서 <code>delaySecond</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>backColor</code>: 웹에서 <code>backColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>textColor</code>: 웹에서 <code>textColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>fontSize</code>: 웹에서 <code>fontSize</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>haptic</code>: 웹에서 <code>haptic</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)toastShowWithMessage:(NSString * _Nonnull)message delaySecond:(double)delaySecond backColor:(NSString * _Nonnull)backColor textColor:(NSString * _Nonnull)textColor fontSize:(NSInteger)fontSize haptic:(BOOL)haptic completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>모든 SNS 세션을 로그아웃합니다</h1>
+/// 모든 SNS 세션을 로그아웃합니다. 활성 세션이 없었으면 <code>false</code>입니다.
+/// 웹 브릿지의 <code>application.snsLogout</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)snsLogoutWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>달력을 띄우고 선택 결과를 돌려줍니다</h1>
+/// 달력을 띄우고 선택 결과를 돌려줍니다. <code>fromDate</code>(·<code>toDate</code>) 키를 가진 사전입니다.
+/// 웹 브릿지의 <code>ui.calendarOpen</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>type</code>: 웹에서 <code>type</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>selColor</code>: 웹에서 <code>selColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>textColor</code>: 웹에서 <code>textColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>fromDate</code>: 웹에서 <code>fromDate</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>toDate</code>: 웹에서 <code>toDate</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)calendarOpenWithType:(NSString * _Nonnull)type selColor:(NSString * _Nonnull)selColor textColor:(NSString * _Nonnull)textColor fromDate:(NSString * _Nonnull)fromDate toDate:(NSString * _Nonnull)toDate completion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
+/// <h1>이미지 뷰어를 띄웁니다</h1>
+/// 이미지 뷰어를 띄웁니다.
+/// 웹 브릿지의 <code>ui.imageViewerOpen</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>imageUrls</code>: 표시할 이미지 URL 목록.
+///     <blockquote>
+///     웹 브릿지는 <code>item</code>이라는 이름으로 <em>객체 배열</em>(<code>[["imageUrl": ...]]</code>)을 받지만,
+///     실제로 쓰는 값은 <code>imageUrl</code> 하나뿐입니다. 네이티브에서는 그 껍데기를 벗겨
+///     문자열 배열로 받습니다 — Android와 같은 형태입니다.
+///
+///     </blockquote>
+///   </li>
+///   <li>
+///     <code>selectColor</code>: 웹에서 <code>selectColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>animation</code>: 표시 애니메이션 사용 여부. <em>iOS 전용 확장입니다.</em>
+///     <blockquote>
+///     웹 브릿지와 Android에는 이 인자가 없습니다. <code>appbox.v3.js</code>의 <code>imageViewerOpen</code>은
+///     <code>item</code>·<code>selectColor</code>만 보내고, <code>animation</code>은 <code>barcodePopupOpen</code>·<code>qrcodePopupOpen</code>
+///     두 곳에만 있습니다. iOS 핸들러가 예전부터 이 값을 읽고 있어 네이티브에도 노출했지만,
+///     <em>웹에서는 넘길 수단이 없어 항상 기본값입니다.</em>
+///     생략하면 Android와 동작이 같습니다. 크로스플랫폼 코드를 쓴다면 넘기지 마세요.
+///
+///     </blockquote>
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)imageViewerOpenWithImageUrls:(NSArray<NSString *> * _Nonnull)imageUrls selectColor:(NSString * _Nonnull)selectColor animation:(BOOL)animation completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>바코드 팝업을 띄웁니다</h1>
+/// 바코드 팝업을 띄웁니다.
+/// 웹 브릿지의 <code>ui.barcodePopupOpen</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>barcode</code>: 웹에서 <code>barcode</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>animation</code>: 웹에서 <code>animation</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>haptic</code>: 웹에서 <code>haptic</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)barcodePopupOpenWithBarcode:(NSString * _Nonnull)barcode animation:(BOOL)animation haptic:(BOOL)haptic completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>QR코드 팝업을 띄웁니다</h1>
+/// QR코드 팝업을 띄웁니다.
+/// 웹 브릿지의 <code>ui.qrcodePopupOpen</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>qr</code>: 웹에서 <code>qr</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>animation</code>: 웹에서 <code>animation</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>haptic</code>: 웹에서 <code>haptic</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)qrcodePopupOpenWithQr:(NSString * _Nonnull)qr animation:(BOOL)animation haptic:(BOOL)haptic completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>모달 웹 화면을 띄웁니다</h1>
+/// 모달 웹 화면을 띄웁니다.
+/// 웹 브릿지의 <code>ui.modalPageOpen</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>openURL</code>: 웹에서 <code>openURL</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)modalPageOpenWithOpenURL:(NSString * _Nonnull)openURL completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+/// <h1>QR 스캐너를 띄우고 스캔한 값을 돌려줍니다</h1>
+/// QR 스캐너를 띄우고 스캔한 값을 돌려줍니다.
+/// 웹 브릿지의 <code>scanner.openQRCodeScanner</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>messageColor</code>: 웹에서 <code>messageColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>infoMessage</code>: 웹에서 <code>infoMessage</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>defColor</code>: 웹에서 <code>defColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>succColor</code>: 웹에서 <code>succColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>haptic</code>: 웹에서 <code>haptic</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)openQRCodeScannerWithMessageColor:(NSString * _Nonnull)messageColor infoMessage:(NSString * _Nonnull)infoMessage defColor:(NSString * _Nonnull)defColor succColor:(NSString * _Nonnull)succColor haptic:(BOOL)haptic completion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>바코드 스캐너를 띄우고 스캔한 값을 돌려줍니다</h1>
+/// 바코드 스캐너를 띄우고 스캔한 값을 돌려줍니다.
+/// 웹 브릿지의 <code>scanner.openBarcodeScanner</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>messageColor</code>: 웹에서 <code>messageColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>infoMessage</code>: 웹에서 <code>infoMessage</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>defColor</code>: 웹에서 <code>defColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>succColor</code>: 웹에서 <code>succColor</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>haptic</code>: 웹에서 <code>haptic</code>로 넘기던 값
+///   </li>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)openBarcodeScannerWithMessageColor:(NSString * _Nonnull)messageColor infoMessage:(NSString * _Nonnull)infoMessage defColor:(NSString * _Nonnull)defColor succColor:(NSString * _Nonnull)succColor haptic:(BOOL)haptic completion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
+/// <h1>연락처 선택 화면을 띄우고 선택한 항목을 돌려줍니다</h1>
+/// 연락처 선택 화면을 띄우고 선택한 항목을 돌려줍니다. <code>name</code>·<code>phone</code> 키를 가진 사전입니다.
+/// 웹 브릿지의 <code>phone.getContacts</code>과 같습니다. <em>표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.</em>
+/// <h2>Parameters</h2>
+/// <ul>
+///   <li>
+///     <code>completion</code>: 메인 스레드에서 한 번 호출됩니다. 사용자가 화면을 닫는 시점입니다.
+///   </li>
+/// </ul>
+- (void)getContactsWithCompletion:(void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nullable, NSError * _Nullable))completion;
 @end
 
 SWIFT_CLASS("_TtC9AppBoxSDK16AppBoxPushConfig")

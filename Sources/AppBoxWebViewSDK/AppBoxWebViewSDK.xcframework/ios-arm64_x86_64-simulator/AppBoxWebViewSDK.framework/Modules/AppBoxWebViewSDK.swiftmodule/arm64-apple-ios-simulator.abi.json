@@ -717,7 +717,8 @@
             "declAttributes": [
               "HasInitialValue",
               "HasStorage",
-              "AccessControl"
+              "AccessControl",
+              "RawDocComment"
             ],
             "isLet": true,
             "hasStorage": true,
@@ -2515,56 +2516,56 @@
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxWebViewSDK\/Sources\/AppBoxWebViewSDK\/Bridge\/BridgeRuntime.swift",
       "kind": "Array",
-      "offset": 1106,
-      "length": 513,
-      "value": "[\"application.biometricAuth\", \"application.share\", \"application.updatePrompt\", \"application.snsLogin\", \"application.loadingShow\", \"phone.getContacts\", \"scanner.openQRCodeScanner\", \"scanner.openBarcodeScanner\", \"ui.calendarOpen\", \"ui.imageViewerOpen\", \"ui.barcodePopupOpen\", \"ui.qrcodePopupOpen\", \"ui.modalPageOpen\", \"ui.pdfViewerOpen\"]"
+      "offset": 2603,
+      "length": 515,
+      "value": "[\"application.biometricAuth\", \"application.share\", \"application.updatePrompt\", \"application.snsLogin\", \"application.reviewRequest\", \"phone.getContacts\", \"scanner.openQRCodeScanner\", \"scanner.openBarcodeScanner\", \"ui.calendarOpen\", \"ui.imageViewerOpen\", \"ui.barcodePopupOpen\", \"ui.qrcodePopupOpen\", \"ui.modalPageOpen\", \"ui.pdfViewerOpen\"]"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxWebViewSDK\/Sources\/AppBoxWebViewSDK\/Bridge\/BridgeRuntime.swift",
       "kind": "Array",
-      "offset": 1653,
+      "offset": 3152,
       "length": 154,
       "value": "[\"gmenu.openTabsMenu\", \"gmenu.closeTabsMenu\", \"gmenu.openBrowserMenu\", \"gmenu.closeBrowserMenu\"]"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxWebViewSDK\/Sources\/AppBoxWebViewSDK\/Bridge\/BridgeRuntime.swift",
       "kind": "Array",
-      "offset": 1901,
+      "offset": 3400,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxWebViewSDK\/Sources\/AppBoxWebViewSDK\/Bridge\/BridgeRuntime.swift",
       "kind": "Dictionary",
-      "offset": 1956,
+      "offset": 3455,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxWebViewSDK\/Sources\/AppBoxWebViewSDK\/Bridge\/BridgeRuntime.swift",
       "kind": "Dictionary",
-      "offset": 2126,
+      "offset": 3625,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxWebViewSDK\/Sources\/AppBoxWebViewSDK\/Bridge\/BridgeRuntime.swift",
       "kind": "Dictionary",
-      "offset": 2190,
+      "offset": 3689,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxWebViewSDK\/Sources\/AppBoxWebViewSDK\/Bridge\/BridgeRuntime.swift",
       "kind": "IntegerLiteral",
-      "offset": 2508,
+      "offset": 4007,
       "length": 2,
       "value": "30"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxWebViewSDK\/Sources\/AppBoxWebViewSDK\/Bridge\/BridgeRuntime.swift",
       "kind": "FloatLiteral",
-      "offset": 2563,
+      "offset": 4062,
       "length": 4,
       "value": "0.35"
     },
