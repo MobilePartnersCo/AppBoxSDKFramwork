@@ -41,11 +41,14 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
     private var didRegisterReceivedNotificationDrainObserver = false
     private var didRegisterJourneyPushReceivedNetworkObserver = false
     private var didRegisterPushDeliveredNetworkObserver = false
+    private var pendingPreInitialSettlement: CorePushAgreementReconciler.SettlementEvent?
+    private var didRequestInitialFixedTopicCallback = false
 
     /// 수신 동의 값과 출처의 단일 저장소. 저장 책임을 이 한 곳으로 모은다.
     private let agreementStore = CorePushAgreementStateStore()
     /// 최초 자동 등록(토큰 + 동의값)이 끝났는지. 재동기화는 이 뒤에만 수행한다.
     private var didFinishInitialAgreementAttempt = false
+    private var isInitialAgreementAttemptInProgress = false
 
     private var _agreementReconciler: CorePushAgreementReconciler?
     private let agreementReconcilerLock = NSLock()
@@ -77,7 +80,12 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
         let reconciler = CorePushAgreementReconciler(
             store: agreementStore,
             transport: transport,
-            alreadySentToken: coreProvider?.getPushToken()
+            alreadySentToken: coreProvider?.getPushToken(),
+            settlementObserver: { [weak self] event in
+                self?.performOnMain {
+                    self?.handleAgreementSettlement(event)
+                }
+            }
         )
         _agreementReconciler = reconciler
         return reconciler
@@ -101,25 +109,26 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
     private var isDrainingPushDeliveredQueue = false
 
     // MARK: - UserDefaults Keys (AppBoxPushSDK 전용)
-    // `appBox_lastAppliedPushYn`(legacy)은 고정 토픽이 pushYn과 무관해지면서 더 이상 쓰지 않는다.
+    // `appBox_lastAppliedPushYn`은 legacy 키다. callback-only 적용 상태는 아래 v4 signature로 관리한다.
     private let kFixedTopicSignature = "appBox_fixedTopicSignature"
-    /// 고정 토픽 규칙 버전.
-    ///
-    /// `v3`: 고정 토픽을 `pushYn`과 무관하게 항상 구독하도록 정책이 바뀌었다.
-    /// 구버전은 `pushYn == "N"`일 때 해지하면서 signature를 지우지 않아, 해지된 단말이
-    /// 다음 실행에서 "이미 처리됨"으로 스킵되어 재구독되지 않는 상태로 갇혔다.
-    /// 버전을 올려 저장값을 무효화하면 해당 단말도 다음 실행에 한 번 재구독된다.
-    private let fixedTopicSignatureVersion = "v3"
     private let topicRegex = "^[a-zA-Z0-9_-]+$"
     private let maxTopicLength = 200
 
     /// 마지막으로 성공 적용한 고정 토픽 규칙 signature.
-    /// 단순 "처리 완료" 플래그가 아니라 현재 SDK가 요구하는 토픽 목록을 저장해
-    /// 토픽 규칙 변경 시 기존 설치 사용자도 자동으로 재동기화되도록 한다.
+    /// 단순 "처리 완료" 플래그가 아니라 callback-only 정책, 정착된 pushYn과 토픽 목록을 저장해
+    /// 정책이나 목표가 바뀌면 기존 설치 사용자도 자동으로 재동기화되도록 한다.
     private var fixedTopicSignature: String? {
         get { UserDefaults.standard.string(forKey: kFixedTopicSignature) }
         set { UserDefaults.standard.set(newValue, forKey: kFixedTopicSignature) }
     }
+
+    private lazy var fixedTopicCallbackSynchronizer = FixedTopicCallbackSynchronizer(
+        callbackSender: { [weak self] eventType, topic, completion in
+            self?.sendFixedTopicCallback(eventType: eventType, topic: topic, completion: completion)
+        },
+        loadSignature: { [weak self] in self?.fixedTopicSignature },
+        saveSignature: { [weak self] signature in self?.fixedTopicSignature = signature }
+    )
 
     /// 고정 토픽 목록 (규칙: IOS-{projectId} 1개)
     private var fixedTopics: [String] = []
@@ -135,9 +144,15 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
         super.init()
     }
 
-    init(watermarkRegistrar: @escaping WatermarkRegistrar) {
+    init(
+        watermarkRegistrar: @escaping WatermarkRegistrar,
+        fixedTopicProjectId: String? = nil
+    ) {
         self.watermarkRegistrar = watermarkRegistrar
         super.init()
+        if let fixedTopicProjectId {
+            fixedTopics = fixedTopic(for: fixedTopicProjectId).map { [$0] } ?? []
+        }
     }
 
     private var coreProvider: AppBoxPushCoreProviding? {
@@ -519,6 +534,7 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
                 }
 
                 debugLog("save token :: \(String(describing: pushToken)), client_on_off :: \(pushYn)")
+                self.isInitialAgreementAttemptInProgress = true
                 self.agreementReconciler.updateToken(pushToken)
                 self.agreementReconciler.requestInitialRegistration(
                     .init(value: pushYn, source: source)
@@ -527,13 +543,17 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
                         // 성공·실패와 무관하게 "초기 등록 시도가 끝났다"는 사실을 기록한다.
                         // 실패했다고 잠가 두면, 재개가 가장 필요한 상황에서 재동기화가 영영 막힌다.
                         self.didFinishInitialAgreementAttempt = true
+                        self.isInitialAgreementAttemptInProgress = false
+                        if let pending = self.pendingPreInitialSettlement {
+                            self.pendingPreInitialSettlement = nil
+                            self.requestFixedTopicCallback(for: pending, force: true)
+                        }
                         // 등록이 끝나기 전에 도착해 버려진 재동기화 요청(권한 응답·didBecomeActive)을
                         // 여기서 만회한다. 현재 권한 상태를 다시 읽어 판정하므로,
                         // 등록 중에 사용자가 팝업에 응답한 경우도 같은 세션에서 반영된다.
                         self.syncSystemAgreementIfNeeded()
 
                         if apiSuccess {
-                            self.processFixedTopicsIfNeeded()
                             completion?(AppBoxNotiResultModel(token: pushToken, message: ""), nil)
                         } else {
                             debugLog("appBoxPushApnsToken: push token 등록 실패, 고정 토픽 처리를 건너뜀")
@@ -595,9 +615,6 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
                     ) { outcome in
                         // 더 최신 요청으로 대체된 경우도 공개 응답은 성공으로 매핑한다.
                         let apiSuccess = (outcome != .failure)
-                        if outcome == .success {
-                            self.ensureFixedTopicsSubscribed()
-                        }
                         completion(true, apiSuccess)
                     }
                 }
@@ -623,9 +640,6 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
                     generation: requestGeneration
                 ) { outcome in
                     let apiSuccess = (outcome != .failure)
-                    if outcome == .success {
-                        self.ensureFixedTopicsSubscribed()
-                    }
                     completion(true, apiSuccess)
                 }
             }
@@ -1582,15 +1596,6 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
         return "IOS-\(trimmedProjectId)"
     }
 
-    private func makeFixedTopicSignature(topics: [String]) -> String {
-        let normalizedTopics = topics
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-            .sorted()
-
-        return "\(fixedTopicSignatureVersion)|topics=\(normalizedTopics.joined(separator: ","))"
-    }
-
     private func sendFixedTopicCallback(eventType: String, topic: String, completion: ((Bool) -> Void)? = nil) {
         guard let coreProvider = coreProvider else {
             logMissingCoreProvider()
@@ -1608,110 +1613,41 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
         }
     }
 
-    /// Firebase 초기화 완료 후 호출 - 고정 토픽 규칙 signature 기반으로 구독 보장
-    private func processFixedTopicsIfNeeded() {
-        guard !fixedTopics.isEmpty else {
-            debugLog("processFixedTopics: 고정 토픽 없음")
+    func handleAgreementSettlement(_ event: CorePushAgreementReconciler.SettlementEvent) {
+        if isInitialAgreementAttemptInProgress, !event.isInitial {
+            pendingPreInitialSettlement = event
             return
         }
 
-        let currentSignature = makeFixedTopicSignature(topics: fixedTopics)
-        guard fixedTopicSignature != currentSignature else {
-            debugLog("processFixedTopics: 이미 처리됨(signature=\(currentSignature)), 스킵")
-            return
+        if event.isInitial {
+            pendingPreInitialSettlement = nil
         }
 
-        debugLog("processFixedTopics: 시작 - signature=\(currentSignature), topics=\(fixedTopics), subscribe=true")
-
-        let group = DispatchGroup()
-        let lock = NSLock()
-        var allSuccess = true
-
-        for topic in fixedTopics {
-            group.enter()
-            Messaging.messaging().subscribe(toTopic: topic) { error in
-                if let error = error {
-                    lock.lock(); allSuccess = false; lock.unlock()
-                    debugLog("processFixedTopics: FCM 구독 실패 - topic=\(topic), error=\(error)")
-                }
-                group.leave()
-            }
+        let force = event.isInitial && !didRequestInitialFixedTopicCallback
+        if force {
+            didRequestInitialFixedTopicCallback = true
         }
-
-        group.notify(queue: .main) { [weak self] in
-            guard let self = self else { return }
-            guard allSuccess else {
-                debugLog("processFixedTopics: 일부 실패, 다음 실행 시 재시도 (fixedTopicSignature 미저장)")
-                return
-            }
-
-            guard let topic = self.fixedTopics.first else {
-                self.fixedTopicSignature = currentSignature
-                debugLog("processFixedTopics: 완료 - signature=\(currentSignature), topics=\(self.fixedTopics)")
-                return
-            }
-
-            self.sendFixedTopicCallback(eventType: "SUBSCRIBE", topic: topic) { callbackSuccess in
-                guard callbackSuccess else {
-                    debugLog("processFixedTopics: callback 실패, 다음 실행 시 재시도 (fixedTopicSignature 미저장)")
-                    return
-                }
-                self.fixedTopicSignature = currentSignature
-                debugLog("processFixedTopics: 완료 - signature=\(currentSignature), topics=\(self.fixedTopics)")
-            }
-        }
+        requestFixedTopicCallback(for: event, force: force)
     }
 
-    /// 고정 토픽 구독 보장 (성공 시 topic signature 저장, 실패 시 미저장으로 재실행 시 재시도)
-    /// 고정 토픽 구독을 보장한다.
-    ///
-    /// 고정 토픽은 `pushYn` 값과 무관하게 항상 구독 상태를 유지한다.
-    /// 수신 여부는 서버가 `client_on_off`로 판단하므로 SDK는 구독만 책임진다.
-    /// (이전에는 `pushYn == "N"`일 때 구독을 해제했으나, 발송 대상 판별이 서버 책임으로
-    ///  정리되면서 해제 분기를 제거했다.)
-    private func ensureFixedTopicsSubscribed() {
-        guard !fixedTopics.isEmpty else { return }
-
-        let currentSignature = makeFixedTopicSignature(topics: fixedTopics)
-        debugLog("ensureFixedTopics: 시작 - topics=\(fixedTopics)")
-
-        let group = DispatchGroup()
-        let lock = NSLock()
-        var allSuccess = true
-
-        for topic in fixedTopics {
-            group.enter()
-            Messaging.messaging().subscribe(toTopic: topic) { error in
-                if let error = error {
-                    lock.lock(); allSuccess = false; lock.unlock()
-                    debugLog("ensureFixedTopics: FCM 구독 실패 - topic=\(topic), error=\(error)")
-                }
-                group.leave()
-            }
+    private func requestFixedTopicCallback(
+        for event: CorePushAgreementReconciler.SettlementEvent,
+        force: Bool
+    ) {
+        guard !fixedTopics.isEmpty else {
+            debugLog("fixedTopicCallback: 고정 토픽 없음")
+            return
         }
 
-        group.notify(queue: .main) { [weak self] in
-            guard let self = self else { return }
-            guard allSuccess else {
-                debugLog("ensureFixedTopics: 일부 실패, 다음 실행 시 재시도 (상태 미저장)")
-                return
-            }
-
-            guard let topic = self.fixedTopics.first else {
-                self.fixedTopicSignature = currentSignature
-                debugLog("ensureFixedTopics: 완료 - topics=\(self.fixedTopics)")
-                return
-            }
-
-            self.sendFixedTopicCallback(eventType: "SUBSCRIBE", topic: topic) { callbackSuccess in
-                guard callbackSuccess else {
-                    debugLog("ensureFixedTopics: callback 실패, 다음 실행 시 재시도 (상태 미저장)")
-                    return
-                }
-                self.fixedTopicSignature = currentSignature
-                debugLog("ensureFixedTopics: 완료 - topics=\(self.fixedTopics)")
-            }
-        }
+        debugLog(
+            "fixedTopicCallback: 요청 - pushYn=\(event.value), revision=\(event.revision), force=\(force), topics=\(fixedTopics)"
+        )
+        fixedTopicCallbackSynchronizer.request(
+            pushYn: event.value,
+            topics: fixedTopics,
+            revision: event.revision,
+            force: force
+        )
     }
 
     // MARK: - Initialization Methods

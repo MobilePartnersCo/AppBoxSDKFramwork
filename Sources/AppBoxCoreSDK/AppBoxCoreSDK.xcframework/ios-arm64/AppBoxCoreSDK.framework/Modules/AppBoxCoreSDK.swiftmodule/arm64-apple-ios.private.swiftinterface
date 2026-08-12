@@ -415,6 +415,13 @@ public struct ConversionMeta : Swift.Codable, Swift.Equatable {
   }
 }
 @_spi(AppBoxInternal) final public class CorePushAgreementReconciler {
+  @_spi(AppBoxInternal) public struct SettlementEvent : Swift.Equatable {
+    @_spi(AppBoxInternal) public let value: Swift.String
+    @_spi(AppBoxInternal) public let isInitial: Swift.Bool
+    @_spi(AppBoxInternal) public let revision: Swift.UInt64
+    @_spi(AppBoxInternal) public init(value: Swift.String, isInitial: Swift.Bool, revision: Swift.UInt64)
+    @_spi(AppBoxInternal) public static func == (a: AppBoxCoreSDK.CorePushAgreementReconciler.SettlementEvent, b: AppBoxCoreSDK.CorePushAgreementReconciler.SettlementEvent) -> Swift.Bool
+  }
   @_spi(AppBoxInternal) public struct Intent : Swift.Equatable {
     @_spi(AppBoxInternal) public let value: Swift.String
     @_spi(AppBoxInternal) public let source: AppBoxCoreSDK.CorePushAgreementSource
@@ -422,7 +429,7 @@ public struct ConversionMeta : Swift.Codable, Swift.Equatable {
     @_spi(AppBoxInternal) public static func == (a: AppBoxCoreSDK.CorePushAgreementReconciler.Intent, b: AppBoxCoreSDK.CorePushAgreementReconciler.Intent) -> Swift.Bool
   }
   #if compiler(>=5.3) && $NonescapableTypes
-  @_spi(AppBoxInternal) public init(store: AppBoxCoreSDK.CorePushAgreementStateStore, transport: any AppBoxCoreSDK.CorePushAgreementTransport, alreadySentToken: Swift.String? = nil, maxRetryCount: Swift.Int = 2, retryScheduler: @escaping (Foundation.TimeInterval, @escaping () -> Swift.Void) -> Swift.Void = { delay, work in
+  @_spi(AppBoxInternal) public init(store: AppBoxCoreSDK.CorePushAgreementStateStore, transport: any AppBoxCoreSDK.CorePushAgreementTransport, alreadySentToken: Swift.String? = nil, maxRetryCount: Swift.Int = 2, settlementObserver: ((AppBoxCoreSDK.CorePushAgreementReconciler.SettlementEvent) -> Swift.Void)? = nil, retryScheduler: @escaping (Foundation.TimeInterval, @escaping () -> Swift.Void) -> Swift.Void = { delay, work in
             DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
         })
   #endif

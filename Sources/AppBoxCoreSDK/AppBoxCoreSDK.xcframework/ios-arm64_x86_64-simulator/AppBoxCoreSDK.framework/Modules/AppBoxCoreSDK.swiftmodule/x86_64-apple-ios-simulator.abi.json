@@ -10760,6 +10760,273 @@
         "children": [
           {
             "kind": "TypeDecl",
+            "name": "SettlementEvent",
+            "printedName": "SettlementEvent",
+            "children": [
+              {
+                "kind": "Var",
+                "name": "value",
+                "printedName": "value",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Var",
+                "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV5valueSSvp",
+                "mangledName": "$s13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV5valueSSvp",
+                "moduleName": "AppBoxCoreSDK",
+                "declAttributes": [
+                  "HasStorage",
+                  "AccessControl"
+                ],
+                "spi_group_names": [
+                  "AppBoxInternal"
+                ],
+                "isLet": true,
+                "hasStorage": true,
+                "accessors": [
+                  {
+                    "kind": "Accessor",
+                    "name": "Get",
+                    "printedName": "Get()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declKind": "Accessor",
+                    "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV5valueSSvg",
+                    "mangledName": "$s13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV5valueSSvg",
+                    "moduleName": "AppBoxCoreSDK",
+                    "implicit": true,
+                    "spi_group_names": [
+                      "AppBoxInternal"
+                    ],
+                    "accessorKind": "get"
+                  }
+                ]
+              },
+              {
+                "kind": "Var",
+                "name": "isInitial",
+                "printedName": "isInitial",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Var",
+                "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV9isInitialSbvp",
+                "mangledName": "$s13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV9isInitialSbvp",
+                "moduleName": "AppBoxCoreSDK",
+                "declAttributes": [
+                  "HasStorage",
+                  "AccessControl"
+                ],
+                "spi_group_names": [
+                  "AppBoxInternal"
+                ],
+                "isLet": true,
+                "hasStorage": true,
+                "accessors": [
+                  {
+                    "kind": "Accessor",
+                    "name": "Get",
+                    "printedName": "Get()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Bool",
+                        "printedName": "Swift.Bool",
+                        "usr": "s:Sb"
+                      }
+                    ],
+                    "declKind": "Accessor",
+                    "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV9isInitialSbvg",
+                    "mangledName": "$s13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV9isInitialSbvg",
+                    "moduleName": "AppBoxCoreSDK",
+                    "implicit": true,
+                    "spi_group_names": [
+                      "AppBoxInternal"
+                    ],
+                    "accessorKind": "get"
+                  }
+                ]
+              },
+              {
+                "kind": "Var",
+                "name": "revision",
+                "printedName": "revision",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "UInt64",
+                    "printedName": "Swift.UInt64",
+                    "usr": "s:s6UInt64V"
+                  }
+                ],
+                "declKind": "Var",
+                "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV8revisions6UInt64Vvp",
+                "mangledName": "$s13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV8revisions6UInt64Vvp",
+                "moduleName": "AppBoxCoreSDK",
+                "declAttributes": [
+                  "HasStorage",
+                  "AccessControl"
+                ],
+                "spi_group_names": [
+                  "AppBoxInternal"
+                ],
+                "isLet": true,
+                "hasStorage": true,
+                "accessors": [
+                  {
+                    "kind": "Accessor",
+                    "name": "Get",
+                    "printedName": "Get()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "UInt64",
+                        "printedName": "Swift.UInt64",
+                        "usr": "s:s6UInt64V"
+                      }
+                    ],
+                    "declKind": "Accessor",
+                    "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV8revisions6UInt64Vvg",
+                    "mangledName": "$s13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV8revisions6UInt64Vvg",
+                    "moduleName": "AppBoxCoreSDK",
+                    "implicit": true,
+                    "spi_group_names": [
+                      "AppBoxInternal"
+                    ],
+                    "accessorKind": "get"
+                  }
+                ]
+              },
+              {
+                "kind": "Constructor",
+                "name": "init",
+                "printedName": "init(value:isInitial:revision:)",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SettlementEvent",
+                    "printedName": "AppBoxCoreSDK.CorePushAgreementReconciler.SettlementEvent",
+                    "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "UInt64",
+                    "printedName": "Swift.UInt64",
+                    "usr": "s:s6UInt64V"
+                  }
+                ],
+                "declKind": "Constructor",
+                "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV5value9isInitial8revisionAESS_Sbs6UInt64Vtcfc",
+                "mangledName": "$s13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV5value9isInitial8revisionAESS_Sbs6UInt64Vtcfc",
+                "moduleName": "AppBoxCoreSDK",
+                "declAttributes": [
+                  "AccessControl"
+                ],
+                "spi_group_names": [
+                  "AppBoxInternal"
+                ],
+                "init_kind": "Designated"
+              },
+              {
+                "kind": "Function",
+                "name": "==",
+                "printedName": "==(_:_:)",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SettlementEvent",
+                    "printedName": "AppBoxCoreSDK.CorePushAgreementReconciler.SettlementEvent",
+                    "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SettlementEvent",
+                    "printedName": "AppBoxCoreSDK.CorePushAgreementReconciler.SettlementEvent",
+                    "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV"
+                  }
+                ],
+                "declKind": "Func",
+                "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV2eeoiySbAE_AEtFZ",
+                "mangledName": "$s13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV2eeoiySbAE_AEtFZ",
+                "moduleName": "AppBoxCoreSDK",
+                "static": true,
+                "implicit": true,
+                "spi_group_names": [
+                  "AppBoxInternal"
+                ],
+                "funcSelfKind": "NonMutating"
+              }
+            ],
+            "declKind": "Struct",
+            "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV",
+            "mangledName": "$s13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV",
+            "moduleName": "AppBoxCoreSDK",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "spi_group_names": [
+              "AppBoxInternal"
+            ],
+            "conformances": [
+              {
+                "kind": "Conformance",
+                "name": "Copyable",
+                "printedName": "Copyable",
+                "usr": "s:s8CopyableP",
+                "mangledName": "$ss8CopyableP"
+              },
+              {
+                "kind": "Conformance",
+                "name": "Escapable",
+                "printedName": "Escapable",
+                "usr": "s:s9EscapableP",
+                "mangledName": "$ss9EscapableP"
+              },
+              {
+                "kind": "Conformance",
+                "name": "Equatable",
+                "printedName": "Equatable",
+                "usr": "s:SQ",
+                "mangledName": "$sSQ"
+              }
+            ]
+          },
+          {
+            "kind": "TypeDecl",
             "name": "Intent",
             "printedName": "Intent",
             "children": [
@@ -10972,7 +11239,7 @@
           {
             "kind": "Constructor",
             "name": "init",
-            "printedName": "init(store:transport:alreadySentToken:maxRetryCount:retryScheduler:)",
+            "printedName": "init(store:transport:alreadySentToken:maxRetryCount:settlementObserver:retryScheduler:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -11013,6 +11280,33 @@
                 "printedName": "Swift.Int",
                 "hasDefaultArg": true,
                 "usr": "s:Si"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "((AppBoxCoreSDK.CorePushAgreementReconciler.SettlementEvent) -> ())?",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(AppBoxCoreSDK.CorePushAgreementReconciler.SettlementEvent) -> ()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "SettlementEvent",
+                        "printedName": "AppBoxCoreSDK.CorePushAgreementReconciler.SettlementEvent",
+                        "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC15SettlementEventV"
+                      }
+                    ]
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
               },
               {
                 "kind": "TypeFunc",
@@ -11059,8 +11353,8 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC5store9transport16alreadySentToken13maxRetryCount14retrySchedulerAcA0ceF10StateStoreC_AA0ceF9Transport_pSSSgSiySd_yyctctcfc",
-            "mangledName": "$s13AppBoxCoreSDK0C23PushAgreementReconcilerC5store9transport16alreadySentToken13maxRetryCount14retrySchedulerAcA0ceF10StateStoreC_AA0ceF9Transport_pSSSgSiySd_yyctctcfc",
+            "usr": "s:13AppBoxCoreSDK0C23PushAgreementReconcilerC5store9transport16alreadySentToken13maxRetryCount18settlementObserver14retrySchedulerAcA0ceF10StateStoreC_AA0ceF9Transport_pSSSgSiyAC15SettlementEventVcSgySd_yyctctcfc",
+            "mangledName": "$s13AppBoxCoreSDK0C23PushAgreementReconcilerC5store9transport16alreadySentToken13maxRetryCount18settlementObserver14retrySchedulerAcA0ceF10StateStoreC_AA0ceF9Transport_pSSSgSiyAC15SettlementEventVcSgySd_yyctctcfc",
             "moduleName": "AppBoxCoreSDK",
             "declAttributes": [
               "AccessControl",
@@ -90956,56 +91250,77 @@
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/PushAgreementReconciler.swift",
       "kind": "BooleanLiteral",
-      "offset": 2367,
+      "offset": 2780,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/PushAgreementReconciler.swift",
       "kind": "IntegerLiteral",
-      "offset": 2402,
+      "offset": 2815,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/PushAgreementReconciler.swift",
       "kind": "Array",
-      "offset": 2440,
+      "offset": 2853,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/PushAgreementReconciler.swift",
       "kind": "IntegerLiteral",
-      "offset": 2622,
+      "offset": 3035,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/PushAgreementReconciler.swift",
       "kind": "IntegerLiteral",
-      "offset": 2767,
+      "offset": 3180,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/PushAgreementReconciler.swift",
       "kind": "IntegerLiteral",
-      "offset": 2820,
+      "offset": 3233,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/PushAgreementReconciler.swift",
       "kind": "Array",
-      "offset": 3122,
+      "offset": 3535,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/PushAgreementReconciler.swift",
       "kind": "IntegerLiteral",
-      "offset": 3749,
+      "offset": 3833,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/PushAgreementReconciler.swift",
+      "kind": "IntegerLiteral",
+      "offset": 3877,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/PushAgreementReconciler.swift",
+      "kind": "IntegerLiteral",
+      "offset": 3936,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/sangsoo\/Documents\/project\/mobpa\/solution\/appBox\/waveAppSuite\/AppBoxCoreSDK\/Sources\/AppBoxCoreSDK\/Push\/PushAgreementReconciler.swift",
+      "kind": "IntegerLiteral",
+      "offset": 4410,
       "length": 1,
       "value": "2"
     },
