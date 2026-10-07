@@ -24,6 +24,7 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
     weak var delegate: AppBoxPushDelegate?
     private lazy var center = UNUserNotificationCenter.current()
     private let watermarkRegistrar: WatermarkRegistrar
+    private let pushDeliveredQueueFactory: (() -> PushDeliveredQueue)?
 
     typealias InitSDKCompletion = (AppBoxNotiResultModel?, NSError?, NSNumber?) -> Void
     typealias PushTokenCompletion = (AppBoxNotiResultModel?, NSError?) -> Void
@@ -41,14 +42,10 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
     private var didRegisterReceivedNotificationDrainObserver = false
     private var didRegisterJourneyPushReceivedNetworkObserver = false
     private var didRegisterPushDeliveredNetworkObserver = false
-    private var pendingPreInitialSettlement: CorePushAgreementReconciler.SettlementEvent?
-    private var didRequestInitialFixedTopicCallback = false
-
     /// 수신 동의 값과 출처의 단일 저장소. 저장 책임을 이 한 곳으로 모은다.
     private let agreementStore = CorePushAgreementStateStore()
     /// 최초 자동 등록(토큰 + 동의값)이 끝났는지. 재동기화는 이 뒤에만 수행한다.
     private var didFinishInitialAgreementAttempt = false
-    private var isInitialAgreementAttemptInProgress = false
 
     private var _agreementReconciler: CorePushAgreementReconciler?
     private let agreementReconcilerLock = NSLock()
@@ -80,12 +77,7 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
         let reconciler = CorePushAgreementReconciler(
             store: agreementStore,
             transport: transport,
-            alreadySentToken: coreProvider?.getPushToken(),
-            settlementObserver: { [weak self] event in
-                self?.performOnMain {
-                    self?.handleAgreementSettlement(event)
-                }
-            }
+            alreadySentToken: coreProvider?.getPushToken()
         )
         _agreementReconciler = reconciler
         return reconciler
@@ -108,30 +100,9 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
     private let pushDeliveredDrainLock = NSLock()
     private var isDrainingPushDeliveredQueue = false
 
-    // MARK: - UserDefaults Keys (AppBoxPushSDK 전용)
-    // `appBox_lastAppliedPushYn`은 legacy 키다. callback-only 적용 상태는 아래 v4 signature로 관리한다.
-    private let kFixedTopicSignature = "appBox_fixedTopicSignature"
+    // MARK: - Topic Validation
     private let topicRegex = "^[a-zA-Z0-9_-]+$"
     private let maxTopicLength = 200
-
-    /// 마지막으로 성공 적용한 고정 토픽 규칙 signature.
-    /// 단순 "처리 완료" 플래그가 아니라 callback-only 정책, 정착된 pushYn과 토픽 목록을 저장해
-    /// 정책이나 목표가 바뀌면 기존 설치 사용자도 자동으로 재동기화되도록 한다.
-    private var fixedTopicSignature: String? {
-        get { UserDefaults.standard.string(forKey: kFixedTopicSignature) }
-        set { UserDefaults.standard.set(newValue, forKey: kFixedTopicSignature) }
-    }
-
-    private lazy var fixedTopicCallbackSynchronizer = FixedTopicCallbackSynchronizer(
-        callbackSender: { [weak self] eventType, topic, completion in
-            self?.sendFixedTopicCallback(eventType: eventType, topic: topic, completion: completion)
-        },
-        loadSignature: { [weak self] in self?.fixedTopicSignature },
-        saveSignature: { [weak self] signature in self?.fixedTopicSignature = signature }
-    )
-
-    /// 고정 토픽 목록 (규칙: IOS-{projectId} 1개)
-    private var fixedTopics: [String] = []
 
     private override init() {
         watermarkRegistrar = { owner, projectId, contextProvider in
@@ -141,18 +112,17 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
                 contextProvider: contextProvider
             )
         }
+        pushDeliveredQueueFactory = nil
         super.init()
     }
 
     init(
         watermarkRegistrar: @escaping WatermarkRegistrar,
-        fixedTopicProjectId: String? = nil
+        pushDeliveredQueueFactory: (() -> PushDeliveredQueue)? = nil
     ) {
         self.watermarkRegistrar = watermarkRegistrar
+        self.pushDeliveredQueueFactory = pushDeliveredQueueFactory
         super.init()
-        if let fixedTopicProjectId {
-            fixedTopics = fixedTopic(for: fixedTopicProjectId).map { [$0] } ?? []
-        }
     }
 
     private var coreProvider: AppBoxPushCoreProviding? {
@@ -173,19 +143,6 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
         } else {
             DispatchQueue.main.async(execute: block)
         }
-    }
-
-    private func isFixedTopic(_ topic: String) -> Bool {
-        if fixedTopics.contains(topic) {
-            return true
-        }
-
-        guard let projectId = coreProvider?.getProjectId()?.trimmingCharacters(in: .whitespacesAndNewlines),
-              let currentFixedTopic = fixedTopic(for: projectId) else {
-            return false
-        }
-
-        return topic == currentFixedTopic
     }
 
     func trackJourneyEvent(_ eventKey: String) {
@@ -234,11 +191,10 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
         }
 
         pushOnlyCoreProvider.configure(projectId: trimmedProjectId, debugMode: debugMode)
-        fixedTopics = fixedTopic(for: trimmedProjectId).map { [$0] } ?? []
         appBoxPushInitWithLauchOptions(autoRegisterForAPNS: autoRegisterForAPNS, completion: completion)
     }
 
-    /// Firebase push 설정을 초기화하고 고정 topic 상태를 준비합니다.
+    /// Firebase push 설정을 초기화합니다.
     /// AppBoxSDK에서 provider를 주입한 경우와 push-only provider를 사용하는 경우를 모두 처리합니다.
     func appBoxPushInitWithLauchOptions() {
         appBoxPushInitWithLauchOptions(autoRegisterForAPNS: true, completion: nil)
@@ -281,8 +237,6 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
             CoreJourneyRuntime.shared.configure(provider: journeyProvider)
         }
 
-        // 고정토픽: IOS-{projectId}
-        fixedTopics = fixedTopic(for: projectId).map { [$0] } ?? []
         forwardWatermarkRegistration(
             owner: .push,
             projectId: projectId,
@@ -534,7 +488,6 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
                 }
 
                 debugLog("save token :: \(String(describing: pushToken)), client_on_off :: \(pushYn)")
-                self.isInitialAgreementAttemptInProgress = true
                 self.agreementReconciler.updateToken(pushToken)
                 self.agreementReconciler.requestInitialRegistration(
                     .init(value: pushYn, source: source)
@@ -543,11 +496,6 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
                         // 성공·실패와 무관하게 "초기 등록 시도가 끝났다"는 사실을 기록한다.
                         // 실패했다고 잠가 두면, 재개가 가장 필요한 상황에서 재동기화가 영영 막힌다.
                         self.didFinishInitialAgreementAttempt = true
-                        self.isInitialAgreementAttemptInProgress = false
-                        if let pending = self.pendingPreInitialSettlement {
-                            self.pendingPreInitialSettlement = nil
-                            self.requestFixedTopicCallback(for: pending, force: true)
-                        }
                         // 등록이 끝나기 전에 도착해 버려진 재동기화 요청(권한 응답·didBecomeActive)을
                         // 여기서 만회한다. 현재 권한 상태를 다시 읽어 판정하므로,
                         // 등록 중에 사용자가 팝업에 응답한 경우도 같은 세션에서 반영된다.
@@ -556,7 +504,7 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
                         if apiSuccess {
                             completion?(AppBoxNotiResultModel(token: pushToken, message: ""), nil)
                         } else {
-                            debugLog("appBoxPushApnsToken: push token 등록 실패, 고정 토픽 처리를 건너뜀")
+                            debugLog("appBoxPushApnsToken: push token 등록 실패")
                             completion?(
                                 nil,
                                 self.appBoxPushError(code: -1007, message: "push token save failed")
@@ -781,20 +729,13 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
             debugLog("saveNotiClick: routed to inapp handler")
         }
 
-        let pushIdx = pushPayloadString(userInfo["idx"])
-        let campaignCode = pushPayloadString(userInfo["campaignCode"])
-
-        if let pushIdx {
-            guard markPushClickIfNeeded(pushIdx) else {
-                debugLog("saveNotiClick: duplicate, skip - pushIdx=\(pushIdx)")
-                return
-            }
-        } else {
-            debugLog("saveNotiClick: idx not found, continue attribution open if campaignCode exists")
+        guard let pushIdx = numericPushIdx(userInfo["idx"]) else {
+            debugLog("saveNotiClick: numeric idx not found, skip attribution open")
+            return
         }
 
-        guard campaignCode != nil else {
-            debugLog("saveNotiClick: campaignCode not found, skip attribution open")
+        guard markPushClickIfNeeded(pushIdx) else {
+            debugLog("saveNotiClick: duplicate, skip - pushIdx=\(pushIdx)")
             return
         }
 
@@ -805,9 +746,9 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
 
         coreProvider.savePushClick(userInfo: userInfo) { success in
             if success {
-                debugLog("saveNotiClick: success - campaignCode=\(campaignCode ?? "")")
+                debugLog("saveNotiClick: success - pushIdx=\(pushIdx)")
             } else {
-                debugLog("saveNotiClick: failed - campaignCode=\(campaignCode ?? "")")
+                debugLog("saveNotiClick: failed - pushIdx=\(pushIdx)")
             }
         }
     }
@@ -1328,16 +1269,6 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
             return
         }
 
-        guard !isFixedTopic(trimmed) else {
-            performOnMain {
-                completion?(
-                    false,
-                    self.appBoxPushError(code: -1011, message: "fixed topic cannot be changed")
-                )
-            }
-            return
-        }
-
         guard let coreProvider = coreProvider else {
             logMissingCoreProvider()
             performOnMain {
@@ -1388,7 +1319,10 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
     }
 
     private func makePushDeliveredQueue() -> PushDeliveredQueue {
-        PushDeliveredQueue(appGroupIdentifier: currentAppGroupIdentifier())
+        if let pushDeliveredQueueFactory {
+            return pushDeliveredQueueFactory()
+        }
+        return PushDeliveredQueue(appGroupIdentifier: currentAppGroupIdentifier())
     }
 
     private func normalizedJourneyState(_ state: String) -> String {
@@ -1503,13 +1437,17 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
     }
 
     private func pushDeliveredIdx(from userInfo: [AnyHashable: Any]) -> String? {
-        guard let pushIdx = pushPayloadString(userInfo["idx"]) else {
+        guard let pushIdx = numericPushIdx(userInfo["idx"]) else {
             debugLog("recordPushDelivered: idx not found, skip - keys=\(pushPayloadKeyList(userInfo))")
             return nil
         }
 
-        guard pushIdx.allSatisfy(\.isNumber) else {
-            debugLog("recordPushDelivered: non-numeric idx, skip - pushIdx=\(pushIdx)")
+        return pushIdx
+    }
+
+    private func numericPushIdx(_ value: Any?) -> String? {
+        guard let pushIdx = pushPayloadString(value),
+              pushIdx.allSatisfy(\.isNumber) else {
             return nil
         }
 
@@ -1586,68 +1524,6 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
             debugLog("unsubscribeTopic: 서버 처리 완료 - topic=\(topic), source=\(source)")
             completion(true, 0, "해제 완료")
         }
-    }
-
-    // MARK: - Fixed Topic
-
-    private func fixedTopic(for projectId: String) -> String? {
-        let trimmedProjectId = projectId.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedProjectId.isEmpty else { return nil }
-        return "IOS-\(trimmedProjectId)"
-    }
-
-    private func sendFixedTopicCallback(eventType: String, topic: String, completion: ((Bool) -> Void)? = nil) {
-        guard let coreProvider = coreProvider else {
-            logMissingCoreProvider()
-            completion?(false)
-            return
-        }
-
-        coreProvider.sendPushTopicCallback(eventType: eventType, topic: topic) { success in
-            if success {
-                debugLog("sendFixedTopicCallback: 완료 - type=\(eventType), topic=\(topic)")
-            } else {
-                debugLog("sendFixedTopicCallback: 실패 - type=\(eventType), topic=\(topic)")
-            }
-            completion?(success)
-        }
-    }
-
-    func handleAgreementSettlement(_ event: CorePushAgreementReconciler.SettlementEvent) {
-        if isInitialAgreementAttemptInProgress, !event.isInitial {
-            pendingPreInitialSettlement = event
-            return
-        }
-
-        if event.isInitial {
-            pendingPreInitialSettlement = nil
-        }
-
-        let force = event.isInitial && !didRequestInitialFixedTopicCallback
-        if force {
-            didRequestInitialFixedTopicCallback = true
-        }
-        requestFixedTopicCallback(for: event, force: force)
-    }
-
-    private func requestFixedTopicCallback(
-        for event: CorePushAgreementReconciler.SettlementEvent,
-        force: Bool
-    ) {
-        guard !fixedTopics.isEmpty else {
-            debugLog("fixedTopicCallback: 고정 토픽 없음")
-            return
-        }
-
-        debugLog(
-            "fixedTopicCallback: 요청 - pushYn=\(event.value), revision=\(event.revision), force=\(force), topics=\(fixedTopics)"
-        )
-        fixedTopicCallbackSynchronizer.request(
-            pushYn: event.value,
-            topics: fixedTopics,
-            revision: event.revision,
-            force: force
-        )
     }
 
     // MARK: - Initialization Methods

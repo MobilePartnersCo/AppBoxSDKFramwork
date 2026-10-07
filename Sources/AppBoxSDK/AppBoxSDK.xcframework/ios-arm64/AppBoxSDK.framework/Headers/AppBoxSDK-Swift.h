@@ -415,6 +415,37 @@ enum AppBoxAuthProvider : NSInteger;
 + (void)signInWithNaverWebView:(WKWebView * _Nonnull)webView callId:(NSString * _Nullable)callId completion:(void (^ _Nonnull)(AppBoxUserAuthData * _Nullable, NSError * _Nullable))completion;
 + (void)signOutWithProvider:(enum AppBoxAuthProvider)provider completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
 + (BOOL)isHealthAvailable SWIFT_WARN_UNUSED_RESULT;
+/// AppBoxAdsSDK(WebView API for Ads)가 앱에 링크되어 있는지 확인한다.
++ (BOOL)isAdsAvailable SWIFT_WARN_UNUSED_RESULT;
+/// ATT(App Tracking Transparency) 권한을 요청한다. AppBoxAdsSDK가 있어야 동작한다.
+/// <ul>
+///   <li>
+///     아직 응답하지 않은 상태일 때만 시스템 팝업을 띄운다. 이미 정해졌으면 팝업 없이 현재 상태를 돌려준다.
+///   </li>
+///   <li>
+///     앱이 active가 아니면 다음에 active가 될 때 한 번 요청한다. 다른 시스템 팝업(예: 푸시 권한)의
+///     응답 completion에서 이어 호출하면 두 팝업이 겹치지 않는다.
+///   </li>
+///   <li>
+///     다른 시스템 팝업과 겹쳐 결과가 미결정으로 오면 다음 active 때 상태를 다시 확인하고, 아직 미결정이면
+///     다시 요청한다(최대 3회). 그래서 completion은 사용자가 팝업에 응답한 뒤에 온다.
+///   </li>
+///   <li>
+///     응답 대기 중에는 권한 상태를 0.5초 간격으로 최대 2분 확인한다. 팝업이 끝내 뜨지 않거나, 팝업이 떠 있는데
+///     2분 넘게 응답이 없으면 completion은 사용자가 앱을 다시 활성화할 때(백그라운드에서 돌아올 때 등)까지 늦어질 수 있다.
+///   </li>
+///   <li>
+///     <code>Bool</code>은 추적이 허용됐을 때만 <code>true</code>다. 거부해도 앱 기능과 웹뷰 광고 연동에는 영향이 없다.
+///   </li>
+///   <li>
+///     오류: AppBoxAdsSDK가 없으면 <code>moduleUnavailable</code>, Info.plist에
+///     <code>NSUserTrackingUsageDescription</code>이 없으면 <code>moduleNotConfigured</code>.
+///   </li>
+///   <li>
+///     completion은 메인 스레드에서 1회 호출된다.
+///   </li>
+/// </ul>
++ (void)requestTrackingAuthorizationWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
 /// 두 날짜 사이의 일별 걸음수를 조회한다. 양끝 날짜를 모두 포함한다.
 /// 결과는 날짜 오름차순이고, 걸음 기록이 없는 날은 항목이 없다(0으로 채우지 않는다).
 /// 오류는 <code>AppBoxHealthErrorCode</code>로 구분된다.

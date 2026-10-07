@@ -12,6 +12,7 @@ let package = Package(
         .library(name: "AppBoxPushSDK", targets: ["AppBoxPushSDK"]),
         .library(name: "AppBoxInappMessageSDK", targets: ["AppBoxInappMessageSDK"]),
         .library(name: "AppBoxSnsLoginSDK", targets: ["AppBoxSnsLoginSDK"]),
+        .library(name: "AppBoxAdsSDK", targets: ["AppBoxAdsSDK"]),
     ],
     dependencies: [
         .package(url: "https://github.com/firebase/firebase-ios-sdk.git", from: "11.12.0"),
@@ -20,6 +21,7 @@ let package = Package(
         .package(url: "https://github.com/naver/naveridlogin-sdk-ios-swift", from: "5.1.0"),
         .package(url: "https://github.com/AppsFlyerSDK/AppsFlyerFramework", .upToNextMinor(from: "6.17.6")),
         .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.6.0"),
+        .package(url: "https://github.com/googleads/swift-package-manager-google-mobile-ads.git", from: "13.11.0"),
     ],
     targets: [
         .binaryTarget(name: "AppBoxSDK", path: "./Sources/AppBoxSDK/AppBoxSDK.xcframework"),
@@ -80,6 +82,15 @@ let package = Package(
                 .product(name: "NidThirdPartyLogin", package: "naveridlogin-sdk-ios-swift"),
             ],
             path: "Sources/AppBoxSnsLoginSDK"
+        ),
+        .target(
+            name: "AppBoxAdsSDK",
+            dependencies: [
+                "AppBoxCoreSDK",
+                .product(name: "GoogleMobileAds", package: "swift-package-manager-google-mobile-ads"),
+            ],
+            path: "Sources/AppBoxAdsSDK",
+            resources: [.process("Resources/PrivacyInfo.xcprivacy")]
         ),
     ]
 )

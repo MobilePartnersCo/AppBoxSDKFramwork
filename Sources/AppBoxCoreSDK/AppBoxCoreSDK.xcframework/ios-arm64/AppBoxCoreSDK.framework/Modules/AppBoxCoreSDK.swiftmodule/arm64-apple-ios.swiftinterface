@@ -84,6 +84,15 @@ public protocol AppBoxHealthFacadeRuntime : AnyObject {
 public protocol AppBoxHealthFacadeRuntimeProviding : AnyObject {
   static var appBoxHealthFacadeRuntime: any AppBoxCoreSDK.AppBoxHealthFacadeRuntime { get }
 }
+public protocol AppBoxAdsFacadeRuntime : AnyObject {
+  @_Concurrency.MainActor func registerWebView(_ webView: Swift.AnyObject)
+  #if compiler(>=5.3) && $NonescapableTypes
+  @_Concurrency.MainActor func requestTrackingAuthorization(completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
+}
+public protocol AppBoxAdsFacadeRuntimeProviding : AnyObject {
+  static var appBoxAdsFacadeRuntime: any AppBoxCoreSDK.AppBoxAdsFacadeRuntime { get }
+}
 @_hasMissingDesignatedInitializers final public class AppBoxFeatureRuntimeRegistry {
   public static let shared: AppBoxCoreSDK.AppBoxFeatureRuntimeRegistry
   #if compiler(>=5.3) && $NonescapableTypes
@@ -104,6 +113,12 @@ public protocol AppBoxHealthFacadeRuntimeProviding : AnyObject {
   final public func register(push: any AppBoxCoreSDK.AppBoxPushFacadeRuntime)
   final public func register(auth: any AppBoxCoreSDK.AppBoxAuthFacadeRuntime)
   final public func register(health: any AppBoxCoreSDK.AppBoxHealthFacadeRuntime)
+  #if compiler(>=5.3) && $NonescapableTypes
+  final public var ads: (any AppBoxCoreSDK.AppBoxAdsFacadeRuntime)? {
+    get
+  }
+  #endif
+  final public func register(ads: any AppBoxCoreSDK.AppBoxAdsFacadeRuntime)
   @objc deinit
 }
 public struct ConversionMeta : Swift.Codable, Swift.Equatable {

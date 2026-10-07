@@ -324,7 +324,7 @@ final class PushOnlyAppBoxPushCoreProvider: AppBoxPushCoreProviding, AppBoxWater
     func savePushClick(userInfo: [AnyHashable: Any], completion: ((Bool) -> Void)?) {
         guard let projectId = getProjectId(),
               !projectId.isEmpty,
-              let campaignCode = Self.payloadString(userInfo["campaignCode"]),
+              let pushIdx = Self.openPushIdx(from: userInfo),
               let appPackageId = Bundle.main.bundleIdentifier else {
             completion?(false)
             return
@@ -342,7 +342,7 @@ final class PushOnlyAppBoxPushCoreProvider: AppBoxPushCoreProviding, AppBoxWater
             time: secret.time,
             projectId: projectId,
             deviceUserId: getOrCreateDeviceUserId(),
-            pushIdx: campaignCode,
+            pushIdx: pushIdx,
             appPackageId: appPackageId
         ) { result in
             switch result {
@@ -500,6 +500,15 @@ final class PushOnlyAppBoxPushCoreProvider: AppBoxPushCoreProviding, AppBoxWater
     private static func randomString(length: Int) -> String {
         let characters = Array("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
         return String((0..<length).compactMap { _ in characters.randomElement() })
+    }
+
+    static func openPushIdx(from userInfo: [AnyHashable: Any]) -> String? {
+        guard let pushIdx = payloadString(userInfo["idx"]),
+              pushIdx.allSatisfy(\.isNumber) else {
+            return nil
+        }
+
+        return pushIdx
     }
 
     private static func payloadString(_ value: Any?) -> String? {

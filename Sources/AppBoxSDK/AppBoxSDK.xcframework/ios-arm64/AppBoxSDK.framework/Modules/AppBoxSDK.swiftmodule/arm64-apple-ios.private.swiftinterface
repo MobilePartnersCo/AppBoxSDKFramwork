@@ -381,6 +381,10 @@ extension AppBoxSDK.AppBox {
   @objc(signOutWithProvider:completion:) public static func signOut(_ provider: AppBoxSDK.AppBoxAuthProvider, completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
   #endif
   @objc(isHealthAvailable) public static func isHealthAvailable() -> Swift.Bool
+  @objc(isAdsAvailable) public static func isAdsAvailable() -> Swift.Bool
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(requestTrackingAuthorizationWithCompletion:) public static func requestTrackingAuthorization(completion: @escaping (Swift.Bool, Foundation.NSError?) -> Swift.Void)
+  #endif
   #if compiler(>=5.3) && $NonescapableTypes
   @objc(getHealthStepsFromDate:toDate:completion:) public static func getHealthSteps(fromDate: Swift.String, toDate: Swift.String, completion: @escaping ([AppBoxSDK.AppBoxDailyStep]?, Foundation.NSError?) -> Swift.Void)
   #endif
