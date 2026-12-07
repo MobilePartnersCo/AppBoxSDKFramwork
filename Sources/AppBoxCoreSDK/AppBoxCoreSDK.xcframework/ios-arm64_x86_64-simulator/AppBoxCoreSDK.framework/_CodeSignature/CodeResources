@@ -22,11 +22,11 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		/C2Gb3rxrqfwYVnBflHfMDA/uBI=
+		fXi56JZb2L89pRpBZbSxxl0DTlM=
 		</data>
 		<key>Modules/AppBoxCoreSDK.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<data>
-		cEMBei4XOe4beH7ScVmuYsSlHRk=
+		EU5hPtKJ3wECrvejJy4A7Fzwv/Y=
 		</data>
 		<key>Modules/AppBoxCoreSDK.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
@@ -42,11 +42,11 @@
 		</data>
 		<key>Modules/AppBoxCoreSDK.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		E2GN0eozF7pNUs8OGh6epUn10mQ=
+		wohlesRLGDTBgUxf/ITM1ev9zto=
 		</data>
 		<key>Modules/AppBoxCoreSDK.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<data>
-		cEMBei4XOe4beH7ScVmuYsSlHRk=
+		EU5hPtKJ3wECrvejJy4A7Fzwv/Y=
 		</data>
 		<key>Modules/AppBoxCoreSDK.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
@@ -62,11 +62,15 @@
 		</data>
 		<key>Modules/AppBoxCoreSDK.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		ebaLkbV4r/Cp+uPgnG8cOHDdR+k=
+		abFIoHl9fkUb5cVBVRBjLMxBbEg=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
 		MlkId7ka/TGBZZf+Hwd/JpCq5JA=
+		</data>
+		<key>PrivacyInfo.xcprivacy</key>
+		<data>
+		bFKSsNjqY+gZpclVMvIXg+z7eRs=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -103,7 +107,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			Ck9i2dpfpfv4NODWnWPmJWHFXPR0tOfc/12S8rE0T+8=
+			KKMAvW4rytXpiiCtsWeNAwknX77XBy9bEPHuczfBNgI=
 			</data>
 		</dict>
 		<key>Modules/AppBoxCoreSDK.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
@@ -131,14 +135,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			5yweU8kQLbwNXKTPA14HxLcnqfQEr06QA7z1nPGKknw=
+			kOYIVX7sna6udUWz8PqPgPUDfmQ6QryBIdN6+KV2Vwo=
 			</data>
 		</dict>
 		<key>Modules/AppBoxCoreSDK.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			Ck9i2dpfpfv4NODWnWPmJWHFXPR0tOfc/12S8rE0T+8=
+			KKMAvW4rytXpiiCtsWeNAwknX77XBy9bEPHuczfBNgI=
 			</data>
 		</dict>
 		<key>Modules/AppBoxCoreSDK.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
@@ -166,7 +170,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			Sy6gVjnvHecJq6qP1oYbAnCoFPUx/LKWn8VQZG3jSG8=
+			y29B200lQqten2ZIkeLKoNiG6nt7VwZm9TSi823pQLE=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
@@ -174,6 +178,13 @@
 			<key>hash2</key>
 			<data>
 			V6EmYPAIJ4PKSKxrRtAov8gI5KrFKoUNFvj3rMueegg=
+			</data>
+		</dict>
+		<key>PrivacyInfo.xcprivacy</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			vDTnSAcqoSzU+9xr5slxnfcV15GH+0UpdzukW3mrYVY=
 			</data>
 		</dict>
 	</dict>

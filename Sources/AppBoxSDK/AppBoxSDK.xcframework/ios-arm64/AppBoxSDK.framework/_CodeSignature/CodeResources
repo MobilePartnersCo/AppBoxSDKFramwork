@@ -26,7 +26,7 @@
 		</data>
 		<key>Headers/AppBoxSDK-Swift.h</key>
 		<data>
-		VdPqhXFMLsWVuqjmnY3hYD/6AWo=
+		UunixO8vElwCdCP+x3rSI+y7D+g=
 		</data>
 		<key>Headers/FSCalendar.h</key>
 		<data>
@@ -94,11 +94,11 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		cmfJ82Tye1EMwfRdiVVHn1WvoxE=
+		TsM9gpYnoiP7L9Jdng1mCX0+IAg=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.abi.json</key>
 		<data>
-		GHOrYQ0C0KjY/irhLEy5r82daeM=
+		NOucICZ6DGmdCVrTdQ+HU9F5/34=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.private.swiftinterface</key>
 		<data>
@@ -106,7 +106,7 @@
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.swiftdoc</key>
 		<data>
-		AF2jHEl23Di14tcB9KxL1qECXAo=
+		SJqM+soJXe4f0Tr1BdLP5bV0Jic=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.swiftinterface</key>
 		<data>
@@ -114,7 +114,7 @@
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.swiftmodule</key>
 		<data>
-		02ZbKmuXwmZJ+gy0fvIa8CiCtXE=
+		46ClFqptc9WW1rE68G+uEVrQyzI=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -266,7 +266,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			0HvghEZlcj+vc5C2EiGwSIPyijXmnUVc62DCN4vh2n0=
+			SJdXP1Ez7wdcoDiUVrMRKxvNFffDXwFWWrJQ7Fh5YJQ=
 			</data>
 		</dict>
 		<key>Headers/FSCalendar.h</key>
@@ -385,7 +385,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			kKo9LbOmXsPooU1x1bd+LaAAV2eu9T9jwllJz4FS7kM=
+			chZ7ysNmKJlbxlApgVvG15dSprI26ZcE4o3Kpekyrjk=
 			</data>
 		</dict>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.private.swiftinterface</key>
@@ -399,7 +399,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			vLPLP3V1xtD3WlVzwrM5UX9oLRwAcobXEFSqmhei2rQ=
+			IzJs6A9jvSfApSzUFfjUFdaJo2H/vn6MUMTaMHDlJdU=
 			</data>
 		</dict>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios.swiftinterface</key>
@@ -413,7 +413,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			R1VmrxZ1rExakuOg9VwAG5j1gDYAgURGj3E5j0EJ7j4=
+			PAitTT/U4YPX+KcMIPzK2mfbRDeA7ndc5ZsRR/kqvKo=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>

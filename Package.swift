@@ -17,8 +17,8 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/firebase/firebase-ios-sdk.git", from: "11.12.0"),
         .package(url: "https://github.com/google/GoogleSignIn-iOS", from: "9.0.0"),
-        .package(url: "https://github.com/kakao/kakao-ios-sdk", from: "2.26.0"),
-        .package(url: "https://github.com/naver/naveridlogin-sdk-ios-swift", from: "5.1.0"),
+        .package(url: "https://github.com/kakao/kakao-ios-sdk", "2.26.0"..<"2.29.0"),
+        .package(url: "https://github.com/naver/naveridlogin-sdk-ios-swift", "5.1.0"..<"5.2.0"),
         .package(url: "https://github.com/AppsFlyerSDK/AppsFlyerFramework", .upToNextMinor(from: "6.17.6")),
         .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.6.0"),
         .package(url: "https://github.com/googleads/swift-package-manager-google-mobile-ads.git", from: "13.11.0"),

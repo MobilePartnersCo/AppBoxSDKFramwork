@@ -1675,11 +1675,26 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 ///   <li>
 ///     표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.
 ///   </li>
+///   <li>
+///     <code>http</code>/<code>https</code> 이외의 주소(<code>file:</code>, <code>javascript:</code> 등)와 형식 오류는 <code>-2001</code>로 실패합니다.
+///   </li>
+///   <li>
+///     뷰어를 먼저 띄운 뒤 백그라운드에서 내려받습니다(30초 제한). HTTP 오류·PDF 아님·네트워크 오류·시간 초과면
+///     뷰어를 닫고 <em>즉시</em> <code>-8000</code>으로 실패합니다(사용자가 닫기를 누를 때까지 기다리지 않음).
+///   </li>
+///   <li>
+///     성공(PDF 표시)은 이전처럼 사용자가 닫을 때 completion을 호출합니다.
+///   </li>
+///   <li>
+///     쿠키: 요청에는 쿠키 저장소의 쿠키 중 요청 주소(리다이렉트 포함)에 맞는 것만 실립니다.
+///     이 메서드는 웹뷰 없이 호출되므로 쿠키 출처는 <code>WKWebsiteDataStore.default()</code>(SDK 웹 화면과 같은 저장소)입니다.
+///     앱이 비기본 데이터 저장소에만 로그인했다면 쿠키가 없습니다.
+///   </li>
 /// </ul>
 /// <h2>Parameters</h2>
 /// <ul>
 ///   <li>
-///     <code>pdfUrl</code>: PDF 파일의 URL 문자열
+///     <code>pdfUrl</code>: PDF 파일의 URL 문자열(<code>http</code>/<code>https</code>)
 ///   </li>
 ///   <li>
 ///     <code>completion</code>: <code>(닫힘 여부, 에러)</code>. 메인 스레드에서 한 번 호출됩니다.
@@ -1707,7 +1722,8 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// </ul>
 - (void)reviewRequestWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
 /// <h1>앱을 종료합니다</h1>
-/// 앱을 종료합니다.
+/// iOS는 앱이 스스로 종료할 수 없으므로 앱을 종료하지 않고 항상 <code>-5002</code>(featureUnavailable)로 실패합니다.
+/// 앱은 계속 실행됩니다.
 /// 웹 브릿지의 <code>application.exit</code>과 같습니다.
 /// <h2>Parameters</h2>
 /// <ul>
@@ -1939,6 +1955,24 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// <h1>로컬 푸시를 예약합니다</h1>
 /// 로컬 푸시를 예약합니다.
 /// 웹 브릿지의 <code>message.localPushSend</code>과 같습니다.
+/// <ul>
+///   <li>
+///     <code>targetUrl</code>이 비어 있으면 이동 없이 알림만 보냅니다.
+///   </li>
+///   <li>
+///     비어 있지 않으면 공개 <code>http</code>/<code>https</code> 주소여야 하며, 아니면 <code>-1004</code>로 실패합니다(알림은 예약되지 않음).
+///     스킴이 <code>http</code>/<code>https</code>가 아니거나 호스트가 없는 경우, <code>localhost</code>·<code>*.localhost</code>, 그리고 루프백·사설·링크 로컬
+///     IP 주소(IPv4 <code>127/8</code>·<code>10/8</code>·<code>172.16/12</code>·<code>192.168/16</code>·<code>169.254/16</code>·<code>0.0.0.0</code>, IPv6 <code>::1</code>·<code>::</code>·<code>fe80::/10</code>·<code>fec0::/10</code>,
+///     IPv4-mapped IPv6는 IPv4 기준)를 거부합니다. 도메인 이름은 DNS를 조회하지 않습니다.
+///   </li>
+///   <li>
+///     유효하면 알림을 탭할 때 SDK 웹 화면에서 그 주소를 엽니다(앞·백그라운드 탭은 바로, 콜드는 메인 웹 화면이 뜬 뒤).
+///     SDK 웹 화면을 쓰지 않는 앱은 이후 SDK 웹 화면이 뜰 때 열립니다.
+///   </li>
+///   <li>
+///     알림 <code>userInfo</code>에 <code>touchOpenType</code>(<code>"url"</code>)과 <code>appboxLocal</code>(<code>true</code>) 키가 추가됩니다.
+///   </li>
+/// </ul>
 /// <h2>Parameters</h2>
 /// <ul>
 ///   <li>
@@ -1948,7 +1982,7 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 ///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
 ///   </li>
 ///   <li>
-///     <code>targetUrl</code>: 웹에서 <code>targetUrl</code>로 넘기던 값
+///     <code>targetUrl</code>: 웹에서 <code>targetUrl</code>로 넘기던 값(비어 있거나 공개 <code>http</code>/<code>https</code> 주소)
 ///   </li>
 ///   <li>
 ///     <code>groupID</code>: 웹에서 <code>groupID</code>로 넘기던 값
@@ -2114,6 +2148,14 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// <h1>외부 브라우저로 URL을 엽니다</h1>
 /// 외부 브라우저로 URL을 엽니다.
 /// 웹 브릿지의 <code>external.openBrowser</code>과 같습니다.
+/// <ul>
+///   <li>
+///     시스템이 URL을 열었다고 알린 뒤에 성공으로 호출합니다.
+///   </li>
+///   <li>
+///     URL 형식 오류는 <code>-1004</code>, 열기 실패는 <code>-5002</code>로 실패합니다.
+///   </li>
+/// </ul>
 /// <h2>Parameters</h2>
 /// <ul>
 ///   <li>
@@ -2127,6 +2169,17 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// <h1>다른 앱을 실행합니다</h1>
 /// 다른 앱을 실행합니다. 설치돼 있지 않으면 App Store로 보냅니다.
 /// 웹 브릿지의 <code>external.openApp</code>과 같습니다.
+/// <ul>
+///   <li>
+///     <code>LSApplicationQueriesSchemes</code> 등록 여부와 관계없이 스킴 열기를 시도하고, 열리면 성공으로 호출합니다.
+///   </li>
+///   <li>
+///     스킴 열기가 실패하면 <code>appstoreUrl</code>을 열고, 그것도 실패하면 <code>-6000</code>으로 실패합니다.
+///   </li>
+///   <li>
+///     두 인자가 모두 URL로 해석되지 않으면 <code>-1004</code>로 실패합니다.
+///   </li>
+/// </ul>
 /// <h2>Parameters</h2>
 /// <ul>
 ///   <li>
@@ -2143,6 +2196,14 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// <h1>문자 메시지 작성 화면을 엽니다</h1>
 /// 문자 메시지 작성 화면을 엽니다.
 /// 웹 브릿지의 <code>phone.sendSMS</code>과 같습니다.
+/// <ul>
+///   <li>
+///     시스템이 URL을 열었다고 알린 뒤에 성공으로 호출합니다.
+///   </li>
+///   <li>
+///     URL 형식 오류는 <code>-1004</code>, 열기 실패는 <code>-5002</code>로 실패합니다.
+///   </li>
+/// </ul>
 /// <h2>Parameters</h2>
 /// <ul>
 ///   <li>
@@ -2159,6 +2220,14 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// <h1>전화 앱으로 발신합니다</h1>
 /// 전화 앱으로 발신합니다.
 /// 웹 브릿지의 <code>phone.dial</code>과 같습니다.
+/// <ul>
+///   <li>
+///     시스템이 URL을 열었다고 알린 뒤에 성공으로 호출합니다(전화 기능이 없는 기기·시뮬레이터는 <code>-5002</code>).
+///   </li>
+///   <li>
+///     URL 형식 오류는 <code>-1004</code>로 실패합니다.
+///   </li>
+/// </ul>
 /// <h2>Parameters</h2>
 /// <ul>
 ///   <li>
@@ -4423,11 +4492,26 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 ///   <li>
 ///     표시할 화면이 없으면 <code>-5002</code>으로 실패합니다.
 ///   </li>
+///   <li>
+///     <code>http</code>/<code>https</code> 이외의 주소(<code>file:</code>, <code>javascript:</code> 등)와 형식 오류는 <code>-2001</code>로 실패합니다.
+///   </li>
+///   <li>
+///     뷰어를 먼저 띄운 뒤 백그라운드에서 내려받습니다(30초 제한). HTTP 오류·PDF 아님·네트워크 오류·시간 초과면
+///     뷰어를 닫고 <em>즉시</em> <code>-8000</code>으로 실패합니다(사용자가 닫기를 누를 때까지 기다리지 않음).
+///   </li>
+///   <li>
+///     성공(PDF 표시)은 이전처럼 사용자가 닫을 때 completion을 호출합니다.
+///   </li>
+///   <li>
+///     쿠키: 요청에는 쿠키 저장소의 쿠키 중 요청 주소(리다이렉트 포함)에 맞는 것만 실립니다.
+///     이 메서드는 웹뷰 없이 호출되므로 쿠키 출처는 <code>WKWebsiteDataStore.default()</code>(SDK 웹 화면과 같은 저장소)입니다.
+///     앱이 비기본 데이터 저장소에만 로그인했다면 쿠키가 없습니다.
+///   </li>
 /// </ul>
 /// <h2>Parameters</h2>
 /// <ul>
 ///   <li>
-///     <code>pdfUrl</code>: PDF 파일의 URL 문자열
+///     <code>pdfUrl</code>: PDF 파일의 URL 문자열(<code>http</code>/<code>https</code>)
 ///   </li>
 ///   <li>
 ///     <code>completion</code>: <code>(닫힘 여부, 에러)</code>. 메인 스레드에서 한 번 호출됩니다.
@@ -4455,7 +4539,8 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// </ul>
 - (void)reviewRequestWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
 /// <h1>앱을 종료합니다</h1>
-/// 앱을 종료합니다.
+/// iOS는 앱이 스스로 종료할 수 없으므로 앱을 종료하지 않고 항상 <code>-5002</code>(featureUnavailable)로 실패합니다.
+/// 앱은 계속 실행됩니다.
 /// 웹 브릿지의 <code>application.exit</code>과 같습니다.
 /// <h2>Parameters</h2>
 /// <ul>
@@ -4687,6 +4772,24 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// <h1>로컬 푸시를 예약합니다</h1>
 /// 로컬 푸시를 예약합니다.
 /// 웹 브릿지의 <code>message.localPushSend</code>과 같습니다.
+/// <ul>
+///   <li>
+///     <code>targetUrl</code>이 비어 있으면 이동 없이 알림만 보냅니다.
+///   </li>
+///   <li>
+///     비어 있지 않으면 공개 <code>http</code>/<code>https</code> 주소여야 하며, 아니면 <code>-1004</code>로 실패합니다(알림은 예약되지 않음).
+///     스킴이 <code>http</code>/<code>https</code>가 아니거나 호스트가 없는 경우, <code>localhost</code>·<code>*.localhost</code>, 그리고 루프백·사설·링크 로컬
+///     IP 주소(IPv4 <code>127/8</code>·<code>10/8</code>·<code>172.16/12</code>·<code>192.168/16</code>·<code>169.254/16</code>·<code>0.0.0.0</code>, IPv6 <code>::1</code>·<code>::</code>·<code>fe80::/10</code>·<code>fec0::/10</code>,
+///     IPv4-mapped IPv6는 IPv4 기준)를 거부합니다. 도메인 이름은 DNS를 조회하지 않습니다.
+///   </li>
+///   <li>
+///     유효하면 알림을 탭할 때 SDK 웹 화면에서 그 주소를 엽니다(앞·백그라운드 탭은 바로, 콜드는 메인 웹 화면이 뜬 뒤).
+///     SDK 웹 화면을 쓰지 않는 앱은 이후 SDK 웹 화면이 뜰 때 열립니다.
+///   </li>
+///   <li>
+///     알림 <code>userInfo</code>에 <code>touchOpenType</code>(<code>"url"</code>)과 <code>appboxLocal</code>(<code>true</code>) 키가 추가됩니다.
+///   </li>
+/// </ul>
 /// <h2>Parameters</h2>
 /// <ul>
 ///   <li>
@@ -4696,7 +4799,7 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 ///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
 ///   </li>
 ///   <li>
-///     <code>targetUrl</code>: 웹에서 <code>targetUrl</code>로 넘기던 값
+///     <code>targetUrl</code>: 웹에서 <code>targetUrl</code>로 넘기던 값(비어 있거나 공개 <code>http</code>/<code>https</code> 주소)
 ///   </li>
 ///   <li>
 ///     <code>groupID</code>: 웹에서 <code>groupID</code>로 넘기던 값
@@ -4862,6 +4965,14 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// <h1>외부 브라우저로 URL을 엽니다</h1>
 /// 외부 브라우저로 URL을 엽니다.
 /// 웹 브릿지의 <code>external.openBrowser</code>과 같습니다.
+/// <ul>
+///   <li>
+///     시스템이 URL을 열었다고 알린 뒤에 성공으로 호출합니다.
+///   </li>
+///   <li>
+///     URL 형식 오류는 <code>-1004</code>, 열기 실패는 <code>-5002</code>로 실패합니다.
+///   </li>
+/// </ul>
 /// <h2>Parameters</h2>
 /// <ul>
 ///   <li>
@@ -4875,6 +4986,17 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// <h1>다른 앱을 실행합니다</h1>
 /// 다른 앱을 실행합니다. 설치돼 있지 않으면 App Store로 보냅니다.
 /// 웹 브릿지의 <code>external.openApp</code>과 같습니다.
+/// <ul>
+///   <li>
+///     <code>LSApplicationQueriesSchemes</code> 등록 여부와 관계없이 스킴 열기를 시도하고, 열리면 성공으로 호출합니다.
+///   </li>
+///   <li>
+///     스킴 열기가 실패하면 <code>appstoreUrl</code>을 열고, 그것도 실패하면 <code>-6000</code>으로 실패합니다.
+///   </li>
+///   <li>
+///     두 인자가 모두 URL로 해석되지 않으면 <code>-1004</code>로 실패합니다.
+///   </li>
+/// </ul>
 /// <h2>Parameters</h2>
 /// <ul>
 ///   <li>
@@ -4891,6 +5013,14 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// <h1>문자 메시지 작성 화면을 엽니다</h1>
 /// 문자 메시지 작성 화면을 엽니다.
 /// 웹 브릿지의 <code>phone.sendSMS</code>과 같습니다.
+/// <ul>
+///   <li>
+///     시스템이 URL을 열었다고 알린 뒤에 성공으로 호출합니다.
+///   </li>
+///   <li>
+///     URL 형식 오류는 <code>-1004</code>, 열기 실패는 <code>-5002</code>로 실패합니다.
+///   </li>
+/// </ul>
 /// <h2>Parameters</h2>
 /// <ul>
 ///   <li>
@@ -4907,6 +5037,14 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// <h1>전화 앱으로 발신합니다</h1>
 /// 전화 앱으로 발신합니다.
 /// 웹 브릿지의 <code>phone.dial</code>과 같습니다.
+/// <ul>
+///   <li>
+///     시스템이 URL을 열었다고 알린 뒤에 성공으로 호출합니다(전화 기능이 없는 기기·시뮬레이터는 <code>-5002</code>).
+///   </li>
+///   <li>
+///     URL 형식 오류는 <code>-1004</code>로 실패합니다.
+///   </li>
+/// </ul>
 /// <h2>Parameters</h2>
 /// <ul>
 ///   <li>

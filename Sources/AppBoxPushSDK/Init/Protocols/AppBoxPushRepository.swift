@@ -775,9 +775,33 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
             return
         }
 
-        URLSession.shared.downloadTask(with: imageURL) { downloadedURL, response, error in
+        guard Self.isHTTPSImageURL(imageURL) else {
+            debugLog("createFCMImage: non-https image URL skipped")
+            contentHandler(bestAttemptContent)
+            return
+        }
+
+        // SDK 안에서 contentHandler를 한 번만 부른다. (호스트 NSE의 serviceExtensionTimeWillExpire 호출은 막을 수 없음)
+        let completionLock = NSLock()
+        var didComplete = false
+        let completeOnce: () -> Void = {
+            completionLock.lock()
+            let alreadyCompleted = didComplete
+            didComplete = true
+            completionLock.unlock()
+            guard !alreadyCompleted else { return }
+            contentHandler(bestAttemptContent)
+        }
+
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = Self.notificationImageDownloadTimeout
+        configuration.timeoutIntervalForResource = Self.notificationImageDownloadTimeout
+        let session = URLSession(configuration: configuration)
+
+        session.downloadTask(with: imageURL) { downloadedURL, response, error in
             defer {
-                contentHandler(bestAttemptContent)
+                completeOnce()
+                session.finishTasksAndInvalidate()
             }
 
             if let error = error {
@@ -790,7 +814,10 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
                 return
             }
 
-            let fileExtension = self.notificationImageFileExtension(for: imageURL, response: response)
+            let fileExtension = Self.notificationImageFileExtension(
+                mimeType: response?.mimeType,
+                pathExtension: imageURL.pathExtension
+            )
             let localURL = FileManager.default.temporaryDirectory
                 .appendingPathComponent(UUID().uuidString)
                 .appendingPathExtension(fileExtension)
@@ -1398,21 +1425,31 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
         return nil
     }
 
-    private func notificationImageFileExtension(for imageURL: URL, response: URLResponse?) -> String {
-        let pathExtension = imageURL.pathExtension
-        if !pathExtension.isEmpty {
-            return pathExtension
-        }
+    /// 푸시 이미지 다운로드 제한 시간(초). NSE 실행 한도(약 30초)보다 짧게 둔다.
+    static let notificationImageDownloadTimeout: TimeInterval = 20
 
-        switch response?.mimeType?.lowercased() {
-        case "image/jpeg", "image/jpg":
+    /// 푸시 이미지는 https만 허용한다.
+    static func isHTTPSImageURL(_ url: URL) -> Bool {
+        url.scheme?.lowercased() == "https"
+    }
+
+    /// 응답 MIME을 우선해 확장자를 정하고, 알 수 없으면 경로 확장자, 그것도 없으면 png.
+    static func notificationImageFileExtension(mimeType: String?, pathExtension: String) -> String {
+        let normalizedMime = mimeType?
+            .split(separator: ";").first
+            .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+
+        switch normalizedMime {
+        case "image/jpeg", "image/jpg", "image/pjpeg":
             return "jpg"
+        case "image/png":
+            return "png"
         case "image/gif":
             return "gif"
         case "image/webp":
             return "webp"
         default:
-            return "png"
+            return pathExtension.isEmpty ? "png" : pathExtension
         }
     }
 
