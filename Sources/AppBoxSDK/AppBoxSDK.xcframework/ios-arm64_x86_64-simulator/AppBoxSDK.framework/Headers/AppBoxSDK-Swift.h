@@ -334,6 +334,9 @@ enum AppBoxSystemBarStyle : NSInteger;
 @class UNNotificationRequest;
 @class NSURL;
 @class NSUserActivity;
+@class AppBoxDeepLinkPayload;
+@class AppBoxNavigationInterceptRequest;
+@class AppBoxNavigationInterceptResult;
 @class AppBoxInAppActionEvent;
 @class AppBoxAuthProviderDescriptor;
 enum AppBoxAuthProvider : NSInteger;
@@ -392,6 +395,65 @@ enum AppBoxAuthProvider : NSInteger;
 + (BOOL)handleForegroundNotification:(UNNotificationRequest * _Nonnull)request;
 + (BOOL)handleURL:(NSURL * _Nonnull)url options:(NSDictionary<UIApplicationOpenURLOptionsKey, id> * _Nonnull)options SWIFT_WARN_UNUSED_RESULT;
 + (BOOL)handleUserActivity:(NSUserActivity * _Nonnull)userActivity SWIFT_WARN_UNUSED_RESULT;
+/// 메인 웹뷰를 지정 주소로 엽니다(1.6.0).
+/// <ul>
+///   <li>
+///     콜드 시작(<code>start(from:)</code> 전 또는 첫 화면이 아직 주소를 열지 않음): 첫 화면이 <code>baseUrl</code> 대신 이 주소를 한 번 엽니다.
+///   </li>
+///   <li>
+///     실행 중: 위에 뜬 화면을 닫고 메인 웹뷰로 돌아가 엽니다.
+///   </li>
+///   <li>
+///     <code>baseUrl</code>·홈 메뉴는 바뀌지 않습니다.
+///   </li>
+/// </ul>
+///
+/// returns:
+/// <code>true</code> = 받아 둠(저장 또는 이동 시작). <code>http</code>/<code>https</code>가 아니면 <code>false</code>(아무것도 안 함).
+/// <code>start(from:)</code>를 부르지 않는 앱(<code>attachWebView</code>만 사용)은 <code>true</code>여도 화면이 바뀌지 않습니다.
++ (BOOL)openURL:(NSURL * _Nonnull)url;
+/// 딥링크 결과를 메인 웹뷰의 웹 <code>window.AppboxSDK.deepLink.onReceive</code>로 보냅니다(1.6.0).
+/// <ul>
+///   <li>
+///     웹에는 <code>source:"appbox"</code>, <code>status:"found"</code>로 갑니다. AppsFlyer 결과(<code>source:"appsflyer"</code>)와 따로 전달됩니다.
+///   </li>
+///   <li>
+///     웹이 준비되기 전이면 최대 10건까지 기다렸다가 보냅니다(넘치면 가장 오래된 것을 버림).
+///   </li>
+///   <li>
+///     같은 내용은 기다리는 동안에만 하나로 합칩니다. 보낸 뒤 같은 내용을 다시 부르면 다시 보냅니다.
+///   </li>
+///   <li>
+///     화면도 옮기려면 <code>openURL(_:)</code>을 먼저 부르고 이 함수를 부르세요(새 페이지가 준비된 뒤 전달).
+///   </li>
+/// </ul>
+///
+/// returns:
+/// <code>true</code> = 받아 둠. 웹 페이로드를 만들 수 없으면 <code>false</code>.
++ (BOOL)deliverDeepLink:(AppBoxDeepLinkPayload * _Nonnull)payload;
+/// 웹뷰 링크 가로채기 처리기를 등록합니다(1.6.0). 다시 부르면 앞 등록을 덮어씁니다.
+/// <ul>
+///   <li>
+///     SDK 웹뷰(메인·새 창)의 메인 프레임 <em>GET</em> 이동 중 <code>hosts</code>에 있는 호스트(대소문자 무시, 정확히 같은 호스트만)로 가는 것을
+///     멈추고 <code>handler</code>에 묻습니다. 뒤로/앞으로·새로고침·iframe·POST 등은 묻지 않습니다. 웹 팝업 <code>goLink</code>의 앱 밖 열기도 묻습니다.
+///   </li>
+///   <li>
+///     <code>found(target)</code> → 원래 이동을 멈추고 메인 웹뷰에서 <code>target</code>을 엽니다(<code>openURL(_:)</code>과 같음).
+///     <code>notFound</code>·<code>failed</code>·12초 안에 완료가 없음 → 원래 주소를 원래대로 엽니다.
+///   </li>
+///   <li>
+///     <code>hosts</code>가 비어 있으면 등록 안 한 것과 같습니다(<code>clearNavigationInterceptor()</code>와 같은 상태).
+///   </li>
+///   <li>
+///     <code>handler</code>는 메인 스레드에서 불립니다. 완료는 한 번만 부르세요(두 번째부터 무시). 아무 스레드에서 불러도 됩니다.
+///   </li>
+///   <li>
+///     iOS 1.6.0은 인앱 메시지 버튼을 가로채지 않습니다(다음 판).
+///   </li>
+/// </ul>
++ (void)setNavigationInterceptorWithHosts:(NSArray<NSString *> * _Nonnull)hosts handler:(void (^ _Nonnull)(AppBoxNavigationInterceptRequest * _Nonnull, void (^ _Nonnull)(AppBoxNavigationInterceptResult * _Nonnull)))handler;
+/// 웹뷰 링크 가로채기 처리기를 지웁니다(1.6.0). 이후 모든 이동은 1.5.0과 같습니다.
++ (void)clearNavigationInterceptor;
 + (BOOL)isPushAvailable SWIFT_WARN_UNUSED_RESULT;
 + (void)getPushTokenWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
 + (void)requestPushPermissionWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
@@ -563,6 +625,24 @@ SWIFT_CLASS("_TtC9AppBoxSDK15AppBoxDailyStep")
 /// <code>"yyyy-MM-dd"</code> 형식의 날짜. 기기 캘린더와 무관하게 항상 그레고리력이다.
 @property (nonatomic, readonly, copy) NSString * _Nonnull date;
 @property (nonatomic, readonly) NSInteger step;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
+/// 웹 <code>window.AppboxSDK.deepLink.onReceive</code>로 보낼 딥링크 결과(1.6.0).
+/// 웹에는 <code>{ source:"appbox", status:"found", deep_link_value, subParam:{deep_link_sub1…10}, isDeferred, url }</code> 모양으로 갑니다.
+/// <code>status</code>는 늘 <code>"found"</code>입니다(찾지 못한 결과는 넘기지 마세요).
+SWIFT_CLASS("_TtC9AppBoxSDK21AppBoxDeepLinkPayload")
+@interface AppBoxDeepLinkPayload : NSObject
+/// 웹 <code>deep_link_value</code>.
+@property (nonatomic, readonly, copy) NSString * _Nullable deepLinkValue;
+/// 웹 <code>subParam</code>. 키 <code>deep_link_sub1</code>…<code>deep_link_sub10</code>만 남기고 나머지는 버립니다.
+@property (nonatomic, readonly, copy) NSDictionary<NSString *, NSString *> * _Nonnull subParams;
+/// 웹 <code>isDeferred</code>(설치 뒤 첫 실행에 받은 결과면 <code>true</code>).
+@property (nonatomic, readonly) BOOL isDeferred;
+/// 웹 <code>url</code>(대상 주소).
+@property (nonatomic, readonly, copy) NSString * _Nullable url;
+- (nonnull instancetype)initWithDeepLinkValue:(NSString * _Nullable)deepLinkValue subParams:(NSDictionary<NSString *, NSString *> * _Nonnull)subParams isDeferred:(BOOL)isDeferred url:(NSString * _Nullable)url OBJC_DESIGNATED_INITIALIZER;
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
@@ -896,6 +976,51 @@ SWIFT_CLASS("_TtC9AppBoxSDK22AppBoxModuleInitResult")
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
+
+/// 가로챈 이동이 어디서 왔는지.
+typedef SWIFT_ENUM(NSInteger, AppBoxNavigationInterceptOrigin, open) {
+/// 웹뷰 안 이동(링크·JS·<code>window.open</code>·메뉴 등).
+  AppBoxNavigationInterceptOriginWebNavigation = 0,
+/// 푸시 알림의 <code>url</code>을 여는 첫 이동.
+  AppBoxNavigationInterceptOriginPush = 1,
+/// 웹 팝업 <code>goLink</code>의 앱 밖 열기. iOS 1.6.0은 인앱 메시지 버튼을 가로채지 않습니다(다음 판).
+  AppBoxNavigationInterceptOriginInAppMessage = 2,
+};
+
+/// 처리기에 넘기는 가로챈 이동. SDK만 만듭니다(공개 init 없음 — ObjC <code>init</code>·<code>new</code> 사용 불가).
+SWIFT_CLASS("_TtC9AppBoxSDK32AppBoxNavigationInterceptRequest")
+@interface AppBoxNavigationInterceptRequest : NSObject
+/// 가로챈 원래 주소.
+@property (nonatomic, readonly, copy) NSURL * _Nonnull url;
+@property (nonatomic, readonly) enum AppBoxNavigationInterceptOrigin origin;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
+enum AppBoxNavigationInterceptStatus : NSInteger;
+/// 처리기 결과. 팩토리로만 만듭니다(공개 init 없음 — ObjC <code>init</code>·<code>new</code> 사용 불가).
+SWIFT_CLASS("_TtC9AppBoxSDK31AppBoxNavigationInterceptResult")
+@interface AppBoxNavigationInterceptResult : NSObject
+@property (nonatomic, readonly) enum AppBoxNavigationInterceptStatus status;
+@property (nonatomic, readonly, copy) NSURL * _Nullable targetURL;
+@property (nonatomic, readonly) NSError * _Nullable error;
+/// 앱 안에서 열 주소(<code>http</code>/<code>https</code>가 아니면 <code>failed</code>로 다룹니다).
++ (AppBoxNavigationInterceptResult * _Nonnull)found:(NSURL * _Nonnull)targetURL SWIFT_WARN_UNUSED_RESULT;
++ (AppBoxNavigationInterceptResult * _Nonnull)notFound SWIFT_WARN_UNUSED_RESULT;
++ (AppBoxNavigationInterceptResult * _Nonnull)failedWithError:(NSError * _Nullable)error SWIFT_WARN_UNUSED_RESULT;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
+/// 처리기 결과 종류.
+typedef SWIFT_ENUM(NSInteger, AppBoxNavigationInterceptStatus, open) {
+/// 앱 안에서 열 주소를 찾음 — SDK가 원래 이동을 멈추고 메인 웹뷰에서 <code>targetURL</code>을 엽니다.
+  AppBoxNavigationInterceptStatusFound = 0,
+/// 찾지 못함 — 원래 주소를 원래대로 엽니다.
+  AppBoxNavigationInterceptStatusNotFound = 1,
+/// 실패 — 원래 주소를 원래대로 엽니다.
+  AppBoxNavigationInterceptStatusFailed = 2,
+};
 
 @class AppBoxWebConfig;
 @class AppBoxStatusBarConfig;
@@ -3151,6 +3276,9 @@ enum AppBoxSystemBarStyle : NSInteger;
 @class UNNotificationRequest;
 @class NSURL;
 @class NSUserActivity;
+@class AppBoxDeepLinkPayload;
+@class AppBoxNavigationInterceptRequest;
+@class AppBoxNavigationInterceptResult;
 @class AppBoxInAppActionEvent;
 @class AppBoxAuthProviderDescriptor;
 enum AppBoxAuthProvider : NSInteger;
@@ -3209,6 +3337,65 @@ enum AppBoxAuthProvider : NSInteger;
 + (BOOL)handleForegroundNotification:(UNNotificationRequest * _Nonnull)request;
 + (BOOL)handleURL:(NSURL * _Nonnull)url options:(NSDictionary<UIApplicationOpenURLOptionsKey, id> * _Nonnull)options SWIFT_WARN_UNUSED_RESULT;
 + (BOOL)handleUserActivity:(NSUserActivity * _Nonnull)userActivity SWIFT_WARN_UNUSED_RESULT;
+/// 메인 웹뷰를 지정 주소로 엽니다(1.6.0).
+/// <ul>
+///   <li>
+///     콜드 시작(<code>start(from:)</code> 전 또는 첫 화면이 아직 주소를 열지 않음): 첫 화면이 <code>baseUrl</code> 대신 이 주소를 한 번 엽니다.
+///   </li>
+///   <li>
+///     실행 중: 위에 뜬 화면을 닫고 메인 웹뷰로 돌아가 엽니다.
+///   </li>
+///   <li>
+///     <code>baseUrl</code>·홈 메뉴는 바뀌지 않습니다.
+///   </li>
+/// </ul>
+///
+/// returns:
+/// <code>true</code> = 받아 둠(저장 또는 이동 시작). <code>http</code>/<code>https</code>가 아니면 <code>false</code>(아무것도 안 함).
+/// <code>start(from:)</code>를 부르지 않는 앱(<code>attachWebView</code>만 사용)은 <code>true</code>여도 화면이 바뀌지 않습니다.
++ (BOOL)openURL:(NSURL * _Nonnull)url;
+/// 딥링크 결과를 메인 웹뷰의 웹 <code>window.AppboxSDK.deepLink.onReceive</code>로 보냅니다(1.6.0).
+/// <ul>
+///   <li>
+///     웹에는 <code>source:"appbox"</code>, <code>status:"found"</code>로 갑니다. AppsFlyer 결과(<code>source:"appsflyer"</code>)와 따로 전달됩니다.
+///   </li>
+///   <li>
+///     웹이 준비되기 전이면 최대 10건까지 기다렸다가 보냅니다(넘치면 가장 오래된 것을 버림).
+///   </li>
+///   <li>
+///     같은 내용은 기다리는 동안에만 하나로 합칩니다. 보낸 뒤 같은 내용을 다시 부르면 다시 보냅니다.
+///   </li>
+///   <li>
+///     화면도 옮기려면 <code>openURL(_:)</code>을 먼저 부르고 이 함수를 부르세요(새 페이지가 준비된 뒤 전달).
+///   </li>
+/// </ul>
+///
+/// returns:
+/// <code>true</code> = 받아 둠. 웹 페이로드를 만들 수 없으면 <code>false</code>.
++ (BOOL)deliverDeepLink:(AppBoxDeepLinkPayload * _Nonnull)payload;
+/// 웹뷰 링크 가로채기 처리기를 등록합니다(1.6.0). 다시 부르면 앞 등록을 덮어씁니다.
+/// <ul>
+///   <li>
+///     SDK 웹뷰(메인·새 창)의 메인 프레임 <em>GET</em> 이동 중 <code>hosts</code>에 있는 호스트(대소문자 무시, 정확히 같은 호스트만)로 가는 것을
+///     멈추고 <code>handler</code>에 묻습니다. 뒤로/앞으로·새로고침·iframe·POST 등은 묻지 않습니다. 웹 팝업 <code>goLink</code>의 앱 밖 열기도 묻습니다.
+///   </li>
+///   <li>
+///     <code>found(target)</code> → 원래 이동을 멈추고 메인 웹뷰에서 <code>target</code>을 엽니다(<code>openURL(_:)</code>과 같음).
+///     <code>notFound</code>·<code>failed</code>·12초 안에 완료가 없음 → 원래 주소를 원래대로 엽니다.
+///   </li>
+///   <li>
+///     <code>hosts</code>가 비어 있으면 등록 안 한 것과 같습니다(<code>clearNavigationInterceptor()</code>와 같은 상태).
+///   </li>
+///   <li>
+///     <code>handler</code>는 메인 스레드에서 불립니다. 완료는 한 번만 부르세요(두 번째부터 무시). 아무 스레드에서 불러도 됩니다.
+///   </li>
+///   <li>
+///     iOS 1.6.0은 인앱 메시지 버튼을 가로채지 않습니다(다음 판).
+///   </li>
+/// </ul>
++ (void)setNavigationInterceptorWithHosts:(NSArray<NSString *> * _Nonnull)hosts handler:(void (^ _Nonnull)(AppBoxNavigationInterceptRequest * _Nonnull, void (^ _Nonnull)(AppBoxNavigationInterceptResult * _Nonnull)))handler;
+/// 웹뷰 링크 가로채기 처리기를 지웁니다(1.6.0). 이후 모든 이동은 1.5.0과 같습니다.
++ (void)clearNavigationInterceptor;
 + (BOOL)isPushAvailable SWIFT_WARN_UNUSED_RESULT;
 + (void)getPushTokenWithCompletion:(void (^ _Nonnull)(NSString * _Nullable, NSError * _Nullable))completion;
 + (void)requestPushPermissionWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
@@ -3380,6 +3567,24 @@ SWIFT_CLASS("_TtC9AppBoxSDK15AppBoxDailyStep")
 /// <code>"yyyy-MM-dd"</code> 형식의 날짜. 기기 캘린더와 무관하게 항상 그레고리력이다.
 @property (nonatomic, readonly, copy) NSString * _Nonnull date;
 @property (nonatomic, readonly) NSInteger step;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
+/// 웹 <code>window.AppboxSDK.deepLink.onReceive</code>로 보낼 딥링크 결과(1.6.0).
+/// 웹에는 <code>{ source:"appbox", status:"found", deep_link_value, subParam:{deep_link_sub1…10}, isDeferred, url }</code> 모양으로 갑니다.
+/// <code>status</code>는 늘 <code>"found"</code>입니다(찾지 못한 결과는 넘기지 마세요).
+SWIFT_CLASS("_TtC9AppBoxSDK21AppBoxDeepLinkPayload")
+@interface AppBoxDeepLinkPayload : NSObject
+/// 웹 <code>deep_link_value</code>.
+@property (nonatomic, readonly, copy) NSString * _Nullable deepLinkValue;
+/// 웹 <code>subParam</code>. 키 <code>deep_link_sub1</code>…<code>deep_link_sub10</code>만 남기고 나머지는 버립니다.
+@property (nonatomic, readonly, copy) NSDictionary<NSString *, NSString *> * _Nonnull subParams;
+/// 웹 <code>isDeferred</code>(설치 뒤 첫 실행에 받은 결과면 <code>true</code>).
+@property (nonatomic, readonly) BOOL isDeferred;
+/// 웹 <code>url</code>(대상 주소).
+@property (nonatomic, readonly, copy) NSString * _Nullable url;
+- (nonnull instancetype)initWithDeepLinkValue:(NSString * _Nullable)deepLinkValue subParams:(NSDictionary<NSString *, NSString *> * _Nonnull)subParams isDeferred:(BOOL)isDeferred url:(NSString * _Nullable)url OBJC_DESIGNATED_INITIALIZER;
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
@@ -3713,6 +3918,51 @@ SWIFT_CLASS("_TtC9AppBoxSDK22AppBoxModuleInitResult")
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
+
+/// 가로챈 이동이 어디서 왔는지.
+typedef SWIFT_ENUM(NSInteger, AppBoxNavigationInterceptOrigin, open) {
+/// 웹뷰 안 이동(링크·JS·<code>window.open</code>·메뉴 등).
+  AppBoxNavigationInterceptOriginWebNavigation = 0,
+/// 푸시 알림의 <code>url</code>을 여는 첫 이동.
+  AppBoxNavigationInterceptOriginPush = 1,
+/// 웹 팝업 <code>goLink</code>의 앱 밖 열기. iOS 1.6.0은 인앱 메시지 버튼을 가로채지 않습니다(다음 판).
+  AppBoxNavigationInterceptOriginInAppMessage = 2,
+};
+
+/// 처리기에 넘기는 가로챈 이동. SDK만 만듭니다(공개 init 없음 — ObjC <code>init</code>·<code>new</code> 사용 불가).
+SWIFT_CLASS("_TtC9AppBoxSDK32AppBoxNavigationInterceptRequest")
+@interface AppBoxNavigationInterceptRequest : NSObject
+/// 가로챈 원래 주소.
+@property (nonatomic, readonly, copy) NSURL * _Nonnull url;
+@property (nonatomic, readonly) enum AppBoxNavigationInterceptOrigin origin;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
+enum AppBoxNavigationInterceptStatus : NSInteger;
+/// 처리기 결과. 팩토리로만 만듭니다(공개 init 없음 — ObjC <code>init</code>·<code>new</code> 사용 불가).
+SWIFT_CLASS("_TtC9AppBoxSDK31AppBoxNavigationInterceptResult")
+@interface AppBoxNavigationInterceptResult : NSObject
+@property (nonatomic, readonly) enum AppBoxNavigationInterceptStatus status;
+@property (nonatomic, readonly, copy) NSURL * _Nullable targetURL;
+@property (nonatomic, readonly) NSError * _Nullable error;
+/// 앱 안에서 열 주소(<code>http</code>/<code>https</code>가 아니면 <code>failed</code>로 다룹니다).
++ (AppBoxNavigationInterceptResult * _Nonnull)found:(NSURL * _Nonnull)targetURL SWIFT_WARN_UNUSED_RESULT;
++ (AppBoxNavigationInterceptResult * _Nonnull)notFound SWIFT_WARN_UNUSED_RESULT;
++ (AppBoxNavigationInterceptResult * _Nonnull)failedWithError:(NSError * _Nullable)error SWIFT_WARN_UNUSED_RESULT;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
+/// 처리기 결과 종류.
+typedef SWIFT_ENUM(NSInteger, AppBoxNavigationInterceptStatus, open) {
+/// 앱 안에서 열 주소를 찾음 — SDK가 원래 이동을 멈추고 메인 웹뷰에서 <code>targetURL</code>을 엽니다.
+  AppBoxNavigationInterceptStatusFound = 0,
+/// 찾지 못함 — 원래 주소를 원래대로 엽니다.
+  AppBoxNavigationInterceptStatusNotFound = 1,
+/// 실패 — 원래 주소를 원래대로 엽니다.
+  AppBoxNavigationInterceptStatusFailed = 2,
+};
 
 @class AppBoxWebConfig;
 @class AppBoxStatusBarConfig;

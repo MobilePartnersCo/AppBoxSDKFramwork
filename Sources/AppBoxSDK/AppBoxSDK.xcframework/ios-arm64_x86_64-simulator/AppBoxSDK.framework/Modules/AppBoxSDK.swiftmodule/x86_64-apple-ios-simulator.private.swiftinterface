@@ -335,6 +335,12 @@ extension AppBoxSDK.AppBox {
   @objc(handleForegroundNotification:) public static func handleForegroundNotification(_ request: UserNotifications.UNNotificationRequest) -> Swift.Bool
   @objc(handleURL:options:) public static func handleURL(_ url: Foundation.URL, options: [UIKit.UIApplication.OpenURLOptionsKey : Any]) -> Swift.Bool
   @objc(handleUserActivity:) public static func handleUserActivity(_ userActivity: Foundation.NSUserActivity) -> Swift.Bool
+  @discardableResult
+  @objc(openURL:) public static func openURL(_ url: Foundation.URL) -> Swift.Bool
+  @discardableResult
+  @objc(deliverDeepLink:) public static func deliverDeepLink(_ payload: AppBoxSDK.AppBoxDeepLinkPayload) -> Swift.Bool
+  @objc(setNavigationInterceptorWithHosts:handler:) public static func setNavigationInterceptor(hosts: [Swift.String], handler: @escaping (AppBoxSDK.AppBoxNavigationInterceptRequest, @escaping (AppBoxSDK.AppBoxNavigationInterceptResult) -> Swift.Void) -> Swift.Void)
+  @objc(clearNavigationInterceptor) public static func clearNavigationInterceptor()
   @objc(isPushAvailable) public static func isPushAvailable() -> Swift.Bool
   #if compiler(>=5.3) && $NonescapableTypes
   @objc(getPushTokenWithCompletion:) public static func getPushToken(completion: @escaping (Swift.String?, Foundation.NSError?) -> Swift.Void)
@@ -770,6 +776,56 @@ public typealias AppBoxInappMessageActionListener = (AppBoxSDK.AppBoxInappMessag
   @_spi(AppBoxPushSDK) final public func encode(to encoder: any Swift.Encoder) throws
 }
 @_spi(AppBoxPushSDK) public typealias Firebase_info = AppBoxCoreSDK.CoreFirebaseInfo
+@objc final public class AppBoxDeepLinkPayload : ObjectiveC.NSObject {
+  @objc final public let deepLinkValue: Swift.String?
+  @objc final public let subParams: [Swift.String : Swift.String]
+  @objc final public let isDeferred: Swift.Bool
+  @objc final public let url: Swift.String?
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(initWithDeepLinkValue:subParams:isDeferred:url:) public init(deepLinkValue: Swift.String?, subParams: [Swift.String : Swift.String], isDeferred: Swift.Bool, url: Swift.String?)
+  #endif
+  @objc deinit
+}
+@objc public enum AppBoxNavigationInterceptOrigin : Swift.Int {
+  case webNavigation
+  case push
+  case inAppMessage
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init?(rawValue: Swift.Int)
+  #endif
+  public typealias RawValue = Swift.Int
+  public var rawValue: Swift.Int {
+    get
+  }
+}
+@_hasMissingDesignatedInitializers @objc final public class AppBoxNavigationInterceptRequest : ObjectiveC.NSObject {
+  @objc final public let url: Foundation.URL
+  @objc final public let origin: AppBoxSDK.AppBoxNavigationInterceptOrigin
+  @objc deinit
+}
+@objc public enum AppBoxNavigationInterceptStatus : Swift.Int {
+  case found
+  case notFound
+  case failed
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init?(rawValue: Swift.Int)
+  #endif
+  public typealias RawValue = Swift.Int
+  public var rawValue: Swift.Int {
+    get
+  }
+}
+@_hasMissingDesignatedInitializers @objc final public class AppBoxNavigationInterceptResult : ObjectiveC.NSObject {
+  @objc final public let status: AppBoxSDK.AppBoxNavigationInterceptStatus
+  @objc final public let targetURL: Foundation.URL?
+  @objc final public let error: (any Swift.Error)?
+  @objc public static func found(_ targetURL: Foundation.URL) -> AppBoxSDK.AppBoxNavigationInterceptResult
+  @objc public static func notFound() -> AppBoxSDK.AppBoxNavigationInterceptResult
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(failedWithError:) public static func failed(_ error: (any Swift.Error)?) -> AppBoxSDK.AppBoxNavigationInterceptResult
+  #endif
+  @objc deinit
+}
 extension AppBoxSDK.AppBoxSystemBarStyle : Swift.Equatable {}
 extension AppBoxSDK.AppBoxSystemBarStyle : Swift.Hashable {}
 extension AppBoxSDK.AppBoxSystemBarStyle : Swift.RawRepresentable {}
@@ -794,3 +850,9 @@ extension AppBoxSDK.AppBoxAuthProvider : Swift.RawRepresentable {}
 extension AppBoxSDK.AppBoxHealthErrorCode : Swift.Equatable {}
 extension AppBoxSDK.AppBoxHealthErrorCode : Swift.Hashable {}
 extension AppBoxSDK.AppBoxHealthErrorCode : Swift.RawRepresentable {}
+extension AppBoxSDK.AppBoxNavigationInterceptOrigin : Swift.Equatable {}
+extension AppBoxSDK.AppBoxNavigationInterceptOrigin : Swift.Hashable {}
+extension AppBoxSDK.AppBoxNavigationInterceptOrigin : Swift.RawRepresentable {}
+extension AppBoxSDK.AppBoxNavigationInterceptStatus : Swift.Equatable {}
+extension AppBoxSDK.AppBoxNavigationInterceptStatus : Swift.Hashable {}
+extension AppBoxSDK.AppBoxNavigationInterceptStatus : Swift.RawRepresentable {}

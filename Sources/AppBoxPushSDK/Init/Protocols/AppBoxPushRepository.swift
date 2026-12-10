@@ -517,6 +517,12 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
         }
     }
     
+    /// 1.6.0 K-6: 앱박스 SDK가 `setPushAgree` 실패를 「초기화 안 됨」으로 구분하려고 부르는 내부 선택자(공개 API 아님).
+    @objc(appBoxPushIsFirebaseConfigured)
+    func isFirebaseConfiguredForAppBox() -> Bool {
+        FirebaseApp.app() != nil
+    }
+
     func appBoxPushSendToken(pushYn: String, completion: @escaping (Bool, Bool) -> Void) {
         guard CorePushAgreement.isValid(pushYn) else {
             completion(true, false)
@@ -525,6 +531,12 @@ class AppBoxPushRepository: NSObject, AppBoxPushProtocol {
         let requestGeneration = agreementReconciler.beginExplicitRequest()
         guard let _ = FirebaseApp.app() else {
             debugLog("push init fail")
+            // 1.6.0 K-6: 초기화 전 명시 N은 먼저 보관한다(리컨실러 pending explicit).
+            // Firebase 설정 뒤 첫 등록에서 이 의도가 우선 전송되므로 앱이 다시 부를 필요가 없다.
+            // Y는 권한 요청이 필요하므로 보관하지 않는다.
+            if pushYn == "N" {
+                agreementReconciler.requestExplicit(value: pushYn) { _ in }
+            }
             completion(false, false)
             return
         }
