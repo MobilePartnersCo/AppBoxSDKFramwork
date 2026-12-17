@@ -26,7 +26,7 @@
 		</data>
 		<key>Headers/AppBoxSDK-Swift.h</key>
 		<data>
-		blUUzCjR6Eu+FDMP7/A8qPebVLE=
+		Nmg+cy2PZnVERI1U8FSQKMu7szw=
 		</data>
 		<key>Headers/FSCalendar.h</key>
 		<data>
@@ -94,11 +94,11 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		doyUT4pJY6EX0T6GS1darQTe9DU=
+		VS/hLeaKhXyeeyaLDsQatPsE/FM=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<data>
-		3UPgYSBXz8jQtURs30eDaIDsdQQ=
+		d4mMZ7GvAgknQxOW4aDeDq6vYR0=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
@@ -106,7 +106,7 @@
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		yAAqnVaRH7eITHUO92sTfBk6LvI=
+		O94kO74rlBn2WTn2ujgeWvK97Lo=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<data>
@@ -114,11 +114,11 @@
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		qX5SwAvVWFycsir6Pdrp3CfzHiE=
+		qng1TOZf551aPbBYZKCiWSkKOrs=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<data>
-		3UPgYSBXz8jQtURs30eDaIDsdQQ=
+		d4mMZ7GvAgknQxOW4aDeDq6vYR0=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
@@ -126,7 +126,7 @@
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		aAbpIYCetLI79DlwHJNNvnqJ8cU=
+		ejeE9QVZoXl8jElEtxRCx/L+Ago=
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<data>
@@ -134,7 +134,7 @@
 		</data>
 		<key>Modules/AppBoxSDK.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		mYC0GCd0xQLVH3y4HSa4NJq5uX4=
+		QTPexWBYMDqBkW8Y2QJA7i8YTjo=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -286,7 +286,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			eGRgRAyp5dWHKv7n8h46Z4nJnSaRr8Amlff1BgAHJ5E=
+			IK5PHGJYLuYNIVzQ0j8+NTyXOKhmd4bZfGtffPh3InI=
 			</data>
 		</dict>
 		<key>Headers/FSCalendar.h</key>
@@ -405,7 +405,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			7IIKkqysDHMPXLuecn4wNPec+cx2pv9DNvRQgp2l8H4=
+			+mnaJJayeDThQb43k8RGpAa9Zfw07fKKZd4EoCdprdw=
 			</data>
 		</dict>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
@@ -419,7 +419,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			8IXY31lqSFwvyQAUdlXemi/+FIbCvPCoz7GppH9X6Ng=
+			8Mo6JoVUq8TKWCsdIkhw4wz25BdZhA8laCxZ9vwrcSE=
 			</data>
 		</dict>
 		<key>Modules/AppBoxSDK.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
@@ -433,14 +433,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			32WPOpDn+GdE/HzA5udsuvvSyrKVD8H/Gy/2Tq/8cgk=
+			KxHzGLGoJm/iFiX4/cqzJtyjWIM+1mP6mtffF9JFKDw=
 			</data>
 		</dict>
 		<key>Modules/AppBoxSDK.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			7IIKkqysDHMPXLuecn4wNPec+cx2pv9DNvRQgp2l8H4=
+			+mnaJJayeDThQb43k8RGpAa9Zfw07fKKZd4EoCdprdw=
 			</data>
 		</dict>
 		<key>Modules/AppBoxSDK.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
@@ -454,7 +454,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			F/dp9mqw1bl9XOaXgW8FP82M52A3h1Jj/cv1ZXF7x9A=
+			MaiJ5+bnLf2MBcJEVGyd/vttZiiUIkagGl8LS8Ryoe4=
 			</data>
 		</dict>
 		<key>Modules/AppBoxSDK.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
@@ -468,7 +468,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			YtB9OUtG0kXMhYRUCG/+9Aa8BFbDvk+ziqUCJCqfKLM=
+			mNlob+KqAiQJLGY2O8pxWp+y35vv/VmR4HSNCoOLyNQ=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>

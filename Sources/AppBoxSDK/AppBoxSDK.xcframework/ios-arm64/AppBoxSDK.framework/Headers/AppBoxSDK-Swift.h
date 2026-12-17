@@ -1847,8 +1847,11 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 /// </ul>
 - (void)reviewRequestWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
 /// <h1>앱을 종료합니다</h1>
-/// iOS는 앱이 스스로 종료할 수 없으므로 앱을 종료하지 않고 항상 <code>-5002</code>(featureUnavailable)로 실패합니다.
-/// 앱은 계속 실행됩니다.
+/// 성공(<code>completion(true, nil)</code>)을 알린 뒤 0.3초 후 앱 프로세스를 종료합니다.
+/// 1.5.0~1.6.0에서는 종료하지 않고 <code>-5002</code>(featureUnavailable)로 실패합니다.
+/// important:
+/// Apple은 iOS 앱이 스스로 종료하는 것을 지원하지 않습니다. App Store 심사에서
+/// 크래시로 보여 반려될 수 있으므로 사용자가 확인한 뒤에만 호출하는 것을 권합니다.
 /// 웹 브릿지의 <code>application.exit</code>과 같습니다.
 /// <h2>Parameters</h2>
 /// <ul>
