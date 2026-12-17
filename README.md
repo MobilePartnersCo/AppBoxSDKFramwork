@@ -461,6 +461,9 @@ SwiftUI 앱은 `@UIApplicationDelegateAdaptor`와 UIKit 화면 adapter가 필요
 [SwiftUI 연동 가이드](https://github.com/MobilePartnersCo/AppBoxSDKFramwork/blob/main/docs/SwiftUI-Integration-Guide.md)를
 확인하세요.
 
+- **앱 종료:** 1.5.0~1.6.0은 `application.exit`와 `AppBox.shared.exit`가 `-5002`로 실패하며, 1.6.1부터 다시 앱을 종료합니다.
+- **주의:** 코드로 앱을 종료하면 App Store 심사에서 문제가 될 수 있습니다.
+
 ## 고객사 WKWebView 연결
 
 앱에서 직접 소유하는 `WKWebView`를 유지하면서 AppBox bridge를 연결할 수 있습니다.
