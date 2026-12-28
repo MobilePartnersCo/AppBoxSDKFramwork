@@ -10,11 +10,11 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		3cHJe4psIlOFqhihjrFCpcuneUo=
+		w+TzL/4ZwrOAXBYpaji8ANozwRA=
 		</data>
 		<key>Modules/AppBoxWatermarkSupport.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<data>
-		PIAYtnVIEvnCm/XXjY27a8o3tew=
+		mTe1ptf8l1gwLHejxEmoTi438wU=
 		</data>
 		<key>Modules/AppBoxWatermarkSupport.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
@@ -30,11 +30,11 @@
 		</data>
 		<key>Modules/AppBoxWatermarkSupport.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		3GiaMSVNeMzgcqsP+liklDSWIA0=
+		HVbMIx7Kmqg2AnAM64u9ZVfNAB0=
 		</data>
 		<key>Modules/AppBoxWatermarkSupport.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<data>
-		PIAYtnVIEvnCm/XXjY27a8o3tew=
+		mTe1ptf8l1gwLHejxEmoTi438wU=
 		</data>
 		<key>Modules/AppBoxWatermarkSupport.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
@@ -50,7 +50,7 @@
 		</data>
 		<key>Modules/AppBoxWatermarkSupport.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		teJVomSp95VNQZS5mR3SOz59Bi4=
+		NlSYjXb3l2gn4XbTDR8gAmWjs7c=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -70,7 +70,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			dJWGbE1fFfulZRgoObf1axpp4/qdmW5h+VCTHtNSYAw=
+			GrKk5NMxxnDJJKupphPvQ0/9V4bR0TVQpzLzPgqZkAY=
 			</data>
 		</dict>
 		<key>Modules/AppBoxWatermarkSupport.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
@@ -98,14 +98,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			70zW6rZIRaaagg9OPHQcmbzuKcpAiY+icbIC25cx1jU=
+			nrgJFoV10/+o7w32s2ApkwpXGyNHwYR1WJ82cfHInz4=
 			</data>
 		</dict>
 		<key>Modules/AppBoxWatermarkSupport.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			dJWGbE1fFfulZRgoObf1axpp4/qdmW5h+VCTHtNSYAw=
+			GrKk5NMxxnDJJKupphPvQ0/9V4bR0TVQpzLzPgqZkAY=
 			</data>
 		</dict>
 		<key>Modules/AppBoxWatermarkSupport.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
@@ -133,7 +133,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			1fZlUxBjs9a9OE/hIFkRByRqpwDTv0UqpU26w5CZGKs=
+			F7nmtfayr2xCl6qRHaLc9h8qjgqXj0f6Xflj6xOHQpI=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>

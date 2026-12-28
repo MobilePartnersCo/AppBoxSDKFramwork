@@ -13,6 +13,7 @@ let package = Package(
         .library(name: "AppBoxInappMessageSDK", targets: ["AppBoxInappMessageSDK"]),
         .library(name: "AppBoxSnsLoginSDK", targets: ["AppBoxSnsLoginSDK"]),
         .library(name: "AppBoxAdsSDK", targets: ["AppBoxAdsSDK"]),
+        .library(name: "AppBoxDeepLinkSDK", targets: ["AppBoxDeepLinkSDK"]),
     ],
     dependencies: [
         .package(url: "https://github.com/firebase/firebase-ios-sdk.git", from: "11.12.0"),
@@ -22,6 +23,8 @@ let package = Package(
         .package(url: "https://github.com/AppsFlyerSDK/AppsFlyerFramework", .upToNextMinor(from: "6.17.6")),
         .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.6.0"),
         .package(url: "https://github.com/googleads/swift-package-manager-google-mobile-ads.git", from: "13.11.0"),
+        // 딥링크 모듈의 링크 SDK. 1.0.1부터 최소 iOS 13(1.0.0은 15라서 이 패키지의 13과 맞지 않는다).
+        .package(url: "https://github.com/MobilePartnersCo/AppBoxLinkFramework", from: "1.0.1"),
     ],
     targets: [
         .binaryTarget(name: "AppBoxSDK", path: "./Sources/AppBoxSDK/AppBoxSDK.xcframework"),
@@ -90,6 +93,15 @@ let package = Package(
                 .product(name: "GoogleMobileAds", package: "swift-package-manager-google-mobile-ads"),
             ],
             path: "Sources/AppBoxAdsSDK",
+            resources: [.process("Resources/PrivacyInfo.xcprivacy")]
+        ),
+        .target(
+            name: "AppBoxDeepLinkSDK",
+            dependencies: [
+                "AppBoxCoreSDK",
+                .product(name: "AppBoxLinkSDK", package: "AppBoxLinkFramework"),
+            ],
+            path: "Sources/AppBoxDeepLinkSDK",
             resources: [.process("Resources/PrivacyInfo.xcprivacy")]
         ),
     ]

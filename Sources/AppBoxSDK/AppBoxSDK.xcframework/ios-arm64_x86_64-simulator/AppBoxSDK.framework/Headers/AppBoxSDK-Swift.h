@@ -629,6 +629,29 @@ SWIFT_CLASS("_TtC9AppBoxSDK15AppBoxDailyStep")
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
 
+/// 딥링크 모듈(<code>AppBoxDeepLinkSDK</code>) 설정. <code>AppBoxInitConfig.deepLink</code>에 넣으면
+/// <code>AppBox.initialize</code> 한 번으로 링크 SDK가 초기화된다. 프로젝트 ID는 <code>common</code>의 값을 쓴다.
+/// 모듈(<code>AppBoxDeepLinkSDK</code>)을 앱에 넣지 않았으면 이 설정은 무시되고 결과가 <code>moduleUnavailable</code>로 돌아온다.
+/// 링크 결과는 링크 SDK의 <code>AppBoxLink.setDeepLinkListener</code>로 받는다.
+SWIFT_CLASS("_TtC9AppBoxSDK20AppBoxDeepLinkConfig")
+@interface AppBoxDeepLinkConfig : NSObject
+/// 링크 호스트(대소문자 무시). 빈 값은 버린다.
+@property (nonatomic, readonly, copy) NSArray<NSString *> * _Nonnull linkHosts;
+/// 앱 스킴 입구. <code>nil</code>이면 끈다.
+@property (nonatomic, readonly, copy) NSString * _Nullable appScheme;
+/// 열 수 있는 도메인 판정용 호스트. 비면 판정은 늘 실패한다.
+@property (nonatomic, readonly, copy) NSArray<NSString *> * _Nonnull openableHosts;
+/// <code>device_user_id</code>. 없으면 요청에 <code>null</code>로 실린다.
+@property (nonatomic, readonly, copy) NSString * _Nullable deviceUserId;
+/// 첫 화면 대기 상한(초). 링크 SDK가 0~2초로 자른다.
+@property (nonatomic, readonly) NSTimeInterval firstScreenWait;
+/// HTTP 시간 제한(초).
+@property (nonatomic, readonly) NSTimeInterval requestTimeout;
+- (nonnull instancetype)initWithLinkHosts:(NSArray<NSString *> * _Nonnull)linkHosts appScheme:(NSString * _Nullable)appScheme openableHosts:(NSArray<NSString *> * _Nonnull)openableHosts deviceUserId:(NSString * _Nullable)deviceUserId firstScreenWait:(NSTimeInterval)firstScreenWait requestTimeout:(NSTimeInterval)requestTimeout OBJC_DESIGNATED_INITIALIZER;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
 /// 웹 <code>window.AppboxSDK.deepLink.onReceive</code>로 보낼 딥링크 결과(1.6.0).
 /// 웹에는 <code>{ source:"appbox", status:"found", deep_link_value, subParam:{deep_link_sub1…10}, isDeferred, url }</code> 모양으로 갑니다.
 /// <code>status</code>는 늘 <code>"found"</code>입니다(찾지 못한 결과는 넘기지 마세요).
@@ -779,8 +802,12 @@ SWIFT_CLASS("_TtC9AppBoxSDK16AppBoxInitConfig")
 @property (nonatomic, readonly, strong) AppBoxInAppConfig * _Nullable inApp;
 @property (nonatomic, readonly, strong) AppBoxAuthConfig * _Nullable auth;
 @property (nonatomic, readonly, strong) AppBoxAppsFlyerConfig * _Nullable appsFlyer;
+/// 딥링크 모듈 설정. <code>nil</code>이면 링크 초기화를 하지 않는다(1.6.x와 같은 동작).
+@property (nonatomic, readonly, strong) AppBoxDeepLinkConfig * _Nullable deepLink;
 @property (nonatomic, readonly) NSTimeInterval initializationTimeout;
 - (nonnull instancetype)initWithCommon:(AppBoxCommonConfig * _Nonnull)common webView:(AppBoxWebViewConfig * _Nullable)webView push:(AppBoxPushConfig * _Nullable)push inApp:(AppBoxInAppConfig * _Nullable)inApp auth:(AppBoxAuthConfig * _Nullable)auth appsFlyer:(AppBoxAppsFlyerConfig * _Nullable)appsFlyer initializationTimeout:(NSTimeInterval)initializationTimeout OBJC_DESIGNATED_INITIALIZER;
+/// 딥링크 모듈 설정을 함께 넘기는 생성자. <code>deepLink</code>는 기본값이 없어 옛 생성자와 호출이 겹치지 않는다.
+- (nonnull instancetype)initWithCommon:(AppBoxCommonConfig * _Nonnull)common webView:(AppBoxWebViewConfig * _Nullable)webView push:(AppBoxPushConfig * _Nullable)push inApp:(AppBoxInAppConfig * _Nullable)inApp auth:(AppBoxAuthConfig * _Nullable)auth appsFlyer:(AppBoxAppsFlyerConfig * _Nullable)appsFlyer deepLink:(AppBoxDeepLinkConfig * _Nullable)deepLink initializationTimeout:(NSTimeInterval)initializationTimeout OBJC_DESIGNATED_INITIALIZER;
 - (nonnull instancetype)initWithCommon:(AppBoxCommonConfig * _Nonnull)common;
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
@@ -796,6 +823,8 @@ SWIFT_CLASS("_TtC9AppBoxSDK16AppBoxInitResult")
 @property (nonatomic, readonly, strong) AppBoxModuleInitResult * _Nonnull auth;
 @property (nonatomic, readonly, strong) AppBoxModuleInitResult * _Nonnull health;
 @property (nonatomic, readonly, strong) AppBoxModuleInitResult * _Nonnull appsFlyer;
+/// 딥링크 모듈 결과. 설정 없음=<code>moduleNotConfigured</code>, 설정은 있는데 모듈 없음=<code>moduleUnavailable</code>(둘 다 SKIPPED).
+@property (nonatomic, readonly, strong) AppBoxModuleInitResult * _Nonnull deepLink;
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
@@ -2088,10 +2117,10 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 ///     <code>targetUrl</code>이 비어 있으면 이동 없이 알림만 보냅니다.
 ///   </li>
 ///   <li>
-///     비어 있지 않으면 공개 <code>http</code>/<code>https</code> 주소여야 하며, 아니면 <code>-1004</code>로 실패합니다(알림은 예약되지 않음).
+///     비어 있지 않으면 공개 <code>http</code>/<code>https</code> 주소만 씁니다. 아니면 <em>알림은 예약하고 주소만 뺍니다</em>(오류 없이 성공).
 ///     스킴이 <code>http</code>/<code>https</code>가 아니거나 호스트가 없는 경우, <code>localhost</code>·<code>*.localhost</code>, 그리고 루프백·사설·링크 로컬
 ///     IP 주소(IPv4 <code>127/8</code>·<code>10/8</code>·<code>172.16/12</code>·<code>192.168/16</code>·<code>169.254/16</code>·<code>0.0.0.0</code>, IPv6 <code>::1</code>·<code>::</code>·<code>fe80::/10</code>·<code>fec0::/10</code>,
-///     IPv4-mapped IPv6는 IPv4 기준)를 거부합니다. 도메인 이름은 DNS를 조회하지 않습니다.
+///     IPv4-mapped IPv6는 IPv4 기준)인 주소가 빠집니다. 도메인 이름은 DNS를 조회하지 않습니다.
 ///   </li>
 ///   <li>
 ///     유효하면 알림을 탭할 때 SDK 웹 화면에서 그 주소를 엽니다(앞·백그라운드 탭은 바로, 콜드는 메인 웹 화면이 뜬 뒤).
@@ -2110,7 +2139,7 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 ///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
 ///   </li>
 ///   <li>
-///     <code>targetUrl</code>: 웹에서 <code>targetUrl</code>로 넘기던 값(비어 있거나 공개 <code>http</code>/<code>https</code> 주소)
+///     <code>targetUrl</code>: 웹에서 <code>targetUrl</code>로 넘기던 값(비어 있거나 공개 <code>http</code>/<code>https</code> 주소가 아니면 이동 없이 알림만 보냅니다)
 ///   </li>
 ///   <li>
 ///     <code>groupID</code>: 웹에서 <code>groupID</code>로 넘기던 값
@@ -3574,6 +3603,29 @@ SWIFT_CLASS("_TtC9AppBoxSDK15AppBoxDailyStep")
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
 
+/// 딥링크 모듈(<code>AppBoxDeepLinkSDK</code>) 설정. <code>AppBoxInitConfig.deepLink</code>에 넣으면
+/// <code>AppBox.initialize</code> 한 번으로 링크 SDK가 초기화된다. 프로젝트 ID는 <code>common</code>의 값을 쓴다.
+/// 모듈(<code>AppBoxDeepLinkSDK</code>)을 앱에 넣지 않았으면 이 설정은 무시되고 결과가 <code>moduleUnavailable</code>로 돌아온다.
+/// 링크 결과는 링크 SDK의 <code>AppBoxLink.setDeepLinkListener</code>로 받는다.
+SWIFT_CLASS("_TtC9AppBoxSDK20AppBoxDeepLinkConfig")
+@interface AppBoxDeepLinkConfig : NSObject
+/// 링크 호스트(대소문자 무시). 빈 값은 버린다.
+@property (nonatomic, readonly, copy) NSArray<NSString *> * _Nonnull linkHosts;
+/// 앱 스킴 입구. <code>nil</code>이면 끈다.
+@property (nonatomic, readonly, copy) NSString * _Nullable appScheme;
+/// 열 수 있는 도메인 판정용 호스트. 비면 판정은 늘 실패한다.
+@property (nonatomic, readonly, copy) NSArray<NSString *> * _Nonnull openableHosts;
+/// <code>device_user_id</code>. 없으면 요청에 <code>null</code>로 실린다.
+@property (nonatomic, readonly, copy) NSString * _Nullable deviceUserId;
+/// 첫 화면 대기 상한(초). 링크 SDK가 0~2초로 자른다.
+@property (nonatomic, readonly) NSTimeInterval firstScreenWait;
+/// HTTP 시간 제한(초).
+@property (nonatomic, readonly) NSTimeInterval requestTimeout;
+- (nonnull instancetype)initWithLinkHosts:(NSArray<NSString *> * _Nonnull)linkHosts appScheme:(NSString * _Nullable)appScheme openableHosts:(NSArray<NSString *> * _Nonnull)openableHosts deviceUserId:(NSString * _Nullable)deviceUserId firstScreenWait:(NSTimeInterval)firstScreenWait requestTimeout:(NSTimeInterval)requestTimeout OBJC_DESIGNATED_INITIALIZER;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
 /// 웹 <code>window.AppboxSDK.deepLink.onReceive</code>로 보낼 딥링크 결과(1.6.0).
 /// 웹에는 <code>{ source:"appbox", status:"found", deep_link_value, subParam:{deep_link_sub1…10}, isDeferred, url }</code> 모양으로 갑니다.
 /// <code>status</code>는 늘 <code>"found"</code>입니다(찾지 못한 결과는 넘기지 마세요).
@@ -3724,8 +3776,12 @@ SWIFT_CLASS("_TtC9AppBoxSDK16AppBoxInitConfig")
 @property (nonatomic, readonly, strong) AppBoxInAppConfig * _Nullable inApp;
 @property (nonatomic, readonly, strong) AppBoxAuthConfig * _Nullable auth;
 @property (nonatomic, readonly, strong) AppBoxAppsFlyerConfig * _Nullable appsFlyer;
+/// 딥링크 모듈 설정. <code>nil</code>이면 링크 초기화를 하지 않는다(1.6.x와 같은 동작).
+@property (nonatomic, readonly, strong) AppBoxDeepLinkConfig * _Nullable deepLink;
 @property (nonatomic, readonly) NSTimeInterval initializationTimeout;
 - (nonnull instancetype)initWithCommon:(AppBoxCommonConfig * _Nonnull)common webView:(AppBoxWebViewConfig * _Nullable)webView push:(AppBoxPushConfig * _Nullable)push inApp:(AppBoxInAppConfig * _Nullable)inApp auth:(AppBoxAuthConfig * _Nullable)auth appsFlyer:(AppBoxAppsFlyerConfig * _Nullable)appsFlyer initializationTimeout:(NSTimeInterval)initializationTimeout OBJC_DESIGNATED_INITIALIZER;
+/// 딥링크 모듈 설정을 함께 넘기는 생성자. <code>deepLink</code>는 기본값이 없어 옛 생성자와 호출이 겹치지 않는다.
+- (nonnull instancetype)initWithCommon:(AppBoxCommonConfig * _Nonnull)common webView:(AppBoxWebViewConfig * _Nullable)webView push:(AppBoxPushConfig * _Nullable)push inApp:(AppBoxInAppConfig * _Nullable)inApp auth:(AppBoxAuthConfig * _Nullable)auth appsFlyer:(AppBoxAppsFlyerConfig * _Nullable)appsFlyer deepLink:(AppBoxDeepLinkConfig * _Nullable)deepLink initializationTimeout:(NSTimeInterval)initializationTimeout OBJC_DESIGNATED_INITIALIZER;
 - (nonnull instancetype)initWithCommon:(AppBoxCommonConfig * _Nonnull)common;
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
@@ -3741,6 +3797,8 @@ SWIFT_CLASS("_TtC9AppBoxSDK16AppBoxInitResult")
 @property (nonatomic, readonly, strong) AppBoxModuleInitResult * _Nonnull auth;
 @property (nonatomic, readonly, strong) AppBoxModuleInitResult * _Nonnull health;
 @property (nonatomic, readonly, strong) AppBoxModuleInitResult * _Nonnull appsFlyer;
+/// 딥링크 모듈 결과. 설정 없음=<code>moduleNotConfigured</code>, 설정은 있는데 모듈 없음=<code>moduleUnavailable</code>(둘 다 SKIPPED).
+@property (nonatomic, readonly, strong) AppBoxModuleInitResult * _Nonnull deepLink;
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
@@ -5033,10 +5091,10 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 ///     <code>targetUrl</code>이 비어 있으면 이동 없이 알림만 보냅니다.
 ///   </li>
 ///   <li>
-///     비어 있지 않으면 공개 <code>http</code>/<code>https</code> 주소여야 하며, 아니면 <code>-1004</code>로 실패합니다(알림은 예약되지 않음).
+///     비어 있지 않으면 공개 <code>http</code>/<code>https</code> 주소만 씁니다. 아니면 <em>알림은 예약하고 주소만 뺍니다</em>(오류 없이 성공).
 ///     스킴이 <code>http</code>/<code>https</code>가 아니거나 호스트가 없는 경우, <code>localhost</code>·<code>*.localhost</code>, 그리고 루프백·사설·링크 로컬
 ///     IP 주소(IPv4 <code>127/8</code>·<code>10/8</code>·<code>172.16/12</code>·<code>192.168/16</code>·<code>169.254/16</code>·<code>0.0.0.0</code>, IPv6 <code>::1</code>·<code>::</code>·<code>fe80::/10</code>·<code>fec0::/10</code>,
-///     IPv4-mapped IPv6는 IPv4 기준)를 거부합니다. 도메인 이름은 DNS를 조회하지 않습니다.
+///     IPv4-mapped IPv6는 IPv4 기준)인 주소가 빠집니다. 도메인 이름은 DNS를 조회하지 않습니다.
 ///   </li>
 ///   <li>
 ///     유효하면 알림을 탭할 때 SDK 웹 화면에서 그 주소를 엽니다(앞·백그라운드 탭은 바로, 콜드는 메인 웹 화면이 뜬 뒤).
@@ -5055,7 +5113,7 @@ SWIFT_PROTOCOL("_TtP9AppBoxSDK14AppBoxProtocol_")
 ///     <code>message</code>: 웹에서 <code>message</code>로 넘기던 값
 ///   </li>
 ///   <li>
-///     <code>targetUrl</code>: 웹에서 <code>targetUrl</code>로 넘기던 값(비어 있거나 공개 <code>http</code>/<code>https</code> 주소)
+///     <code>targetUrl</code>: 웹에서 <code>targetUrl</code>로 넘기던 값(비어 있거나 공개 <code>http</code>/<code>https</code> 주소가 아니면 이동 없이 알림만 보냅니다)
 ///   </li>
 ///   <li>
 ///     <code>groupID</code>: 웹에서 <code>groupID</code>로 넘기던 값

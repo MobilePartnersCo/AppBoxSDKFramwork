@@ -206,6 +206,18 @@ import _SwiftConcurrencyShims
   #endif
   @objc deinit
 }
+@objc final public class AppBoxDeepLinkConfig : ObjectiveC.NSObject {
+  @objc final public let linkHosts: [Swift.String]
+  @objc final public let appScheme: Swift.String?
+  @objc final public let openableHosts: [Swift.String]
+  @objc final public let deviceUserId: Swift.String?
+  @objc final public let firstScreenWait: Foundation.TimeInterval
+  @objc final public let requestTimeout: Foundation.TimeInterval
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(initWithLinkHosts:appScheme:openableHosts:deviceUserId:firstScreenWait:requestTimeout:) public init(linkHosts: [Swift.String], appScheme: Swift.String? = nil, openableHosts: [Swift.String] = [], deviceUserId: Swift.String? = nil, firstScreenWait: Foundation.TimeInterval = 2.0, requestTimeout: Foundation.TimeInterval = 10.0)
+  #endif
+  @objc deinit
+}
 @objc final public class AppBoxInitConfig : ObjectiveC.NSObject {
   @objc final public let common: AppBoxSDK.AppBoxCommonConfig
   @objc final public let webView: AppBoxSDK.AppBoxWebViewConfig?
@@ -213,9 +225,13 @@ import _SwiftConcurrencyShims
   @objc final public let inApp: AppBoxSDK.AppBoxInAppConfig?
   @objc final public let auth: AppBoxSDK.AppBoxAuthConfig?
   @objc final public let appsFlyer: AppBoxSDK.AppBoxAppsFlyerConfig?
+  @objc final public let deepLink: AppBoxSDK.AppBoxDeepLinkConfig?
   @objc final public let initializationTimeout: Foundation.TimeInterval
   #if compiler(>=5.3) && $NonescapableTypes
   @objc(initWithCommon:webView:push:inApp:auth:appsFlyer:initializationTimeout:) public init(common: AppBoxSDK.AppBoxCommonConfig, webView: AppBoxSDK.AppBoxWebViewConfig? = nil, push: AppBoxSDK.AppBoxPushConfig? = nil, inApp: AppBoxSDK.AppBoxInAppConfig? = AppBoxInAppConfig(), auth: AppBoxSDK.AppBoxAuthConfig? = nil, appsFlyer: AppBoxSDK.AppBoxAppsFlyerConfig? = nil, initializationTimeout: Foundation.TimeInterval = 30)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc(initWithCommon:webView:push:inApp:auth:appsFlyer:deepLink:initializationTimeout:) public init(common: AppBoxSDK.AppBoxCommonConfig, webView: AppBoxSDK.AppBoxWebViewConfig? = nil, push: AppBoxSDK.AppBoxPushConfig? = nil, inApp: AppBoxSDK.AppBoxInAppConfig? = AppBoxInAppConfig(), auth: AppBoxSDK.AppBoxAuthConfig? = nil, appsFlyer: AppBoxSDK.AppBoxAppsFlyerConfig? = nil, deepLink: AppBoxSDK.AppBoxDeepLinkConfig?, initializationTimeout: Foundation.TimeInterval = 30)
   #endif
   @available(swift, obsoleted: 1.0)
   @objc(initWithCommon:) convenience public init(commonOnly common: AppBoxSDK.AppBoxCommonConfig)
@@ -235,6 +251,7 @@ import _SwiftConcurrencyShims
   @objc final public let auth: AppBoxSDK.AppBoxModuleInitResult
   @objc final public let health: AppBoxSDK.AppBoxModuleInitResult
   @objc final public let appsFlyer: AppBoxSDK.AppBoxModuleInitResult
+  @objc final public let deepLink: AppBoxSDK.AppBoxModuleInitResult
   @objc deinit
 }
 @objc public enum AppBoxAuthProvider : Swift.Int {

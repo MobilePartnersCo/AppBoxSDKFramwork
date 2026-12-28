@@ -182,6 +182,15 @@ public protocol AppBoxAdsFacadeRuntime : AnyObject {
 public protocol AppBoxAdsFacadeRuntimeProviding : AnyObject {
   static var appBoxAdsFacadeRuntime: any AppBoxCoreSDK.AppBoxAdsFacadeRuntime { get }
 }
+public protocol AppBoxDeepLinkFacadeRuntime : AnyObject {
+  #if compiler(>=5.3) && $NonescapableTypes
+  func initialize(projectId: Swift.String, linkHosts: [Swift.String], appScheme: Swift.String?, openableHosts: [Swift.String], deviceUserId: Swift.String?, firstScreenWait: Foundation.TimeInterval, requestTimeout: Foundation.TimeInterval)
+  #endif
+  func handleURL(_ url: Foundation.URL) -> Swift.Bool
+}
+public protocol AppBoxDeepLinkFacadeRuntimeProviding : AnyObject {
+  static var appBoxDeepLinkFacadeRuntime: any AppBoxCoreSDK.AppBoxDeepLinkFacadeRuntime { get }
+}
 @_hasMissingDesignatedInitializers final public class AppBoxFeatureRuntimeRegistry {
   public static let shared: AppBoxCoreSDK.AppBoxFeatureRuntimeRegistry
   #if compiler(>=5.3) && $NonescapableTypes
@@ -208,6 +217,12 @@ public protocol AppBoxAdsFacadeRuntimeProviding : AnyObject {
   }
   #endif
   final public func register(ads: any AppBoxCoreSDK.AppBoxAdsFacadeRuntime)
+  #if compiler(>=5.3) && $NonescapableTypes
+  final public var deepLink: (any AppBoxCoreSDK.AppBoxDeepLinkFacadeRuntime)? {
+    get
+  }
+  #endif
+  final public func register(deepLink: any AppBoxCoreSDK.AppBoxDeepLinkFacadeRuntime)
   @objc deinit
 }
 @_spi(AppBoxInappMessageSDK) @_spi(AppBoxPushSDK) @_spi(AppBoxInternal) public protocol AppBoxInappMessagePushHandling : AnyObject {
